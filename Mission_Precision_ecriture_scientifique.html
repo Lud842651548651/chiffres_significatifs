@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mission Précision · Écriture scientifique et chiffres significatifs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f3f1ec;--card:#ffffff;--tx:#14182b;--mut:#565d75;--bd:#d9d6cc;--hl:#fff4e8;
+  --ac:#e8590c;--ac2:#0b7285;--ok:#2b8a3e;--ko:#c92a2a;--ink:#0b1026;
+  --fs:17px;--lh:1.6;--ls:0;--ws:0;--al:justify;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0c1022;--card:#151a33;--tx:#e9ecf7;--mut:#a5abc4;--bd:#2a3157;--hl:#22203a;
+  --ac:#ff8a3d;--ac2:#4fc3d9;--ok:#51cf66;--ko:#ff6b6b;}}
+:root[data-theme="dark"]{--bg:#0c1022;--card:#151a33;--tx:#e9ecf7;--mut:#a5abc4;--bd:#2a3157;--hl:#22203a;--ac:#ff8a3d;--ac2:#4fc3d9;--ok:#51cf66;--ko:#ff6b6b}
+body.facile{--fs:19px;--lh:1.85;--ls:.03em;--ws:.12em;--al:left}
+body.big{--fs:21px}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:"Atkinson Hyperlegible",system-ui,sans-serif;font-size:var(--fs);line-height:var(--lh);letter-spacing:var(--ls);word-spacing:var(--ws)}
+main{max-width:860px;margin:0 auto;padding:16px}
+h1,h2,h3{font-family:"Space Grotesk",system-ui,sans-serif;line-height:1.25;letter-spacing:0;word-spacing:0}
+h2{font-size:1.35rem;margin:.2em 0 .4em}h3{font-size:1.08rem;margin:1.1em 0 .3em;color:var(--ac2)}
+p,li{text-align:var(--al);hyphens:auto}
+sup{font-size:.72em}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:18px;margin:14px 0;box-shadow:0 2px 10px rgba(10,16,40,.06)}
+.mut{color:var(--mut)}
+/* --- héros spatial (toujours sombre) --- */
+.hero{position:relative;overflow:hidden;color:#eef1ff;border:0;padding:22px 20px 18px;
+  background:radial-gradient(1px 1px at 12% 18%,#fff,transparent),radial-gradient(1px 1px at 32% 72%,#fff,transparent),radial-gradient(1.5px 1.5px at 58% 28%,#fff,transparent),radial-gradient(1px 1px at 78% 62%,#fff,transparent),radial-gradient(1px 1px at 88% 14%,#fff,transparent),radial-gradient(1.5px 1.5px at 22% 48%,#cfd8ff,transparent),radial-gradient(1px 1px at 46% 90%,#fff,transparent),radial-gradient(ellipse at 85% 110%,rgba(255,138,61,.35),transparent 55%),linear-gradient(160deg,#070b1d,#121a46 60%,#1d1450)}
+.hero h1{font-size:1.75rem;margin:.1em 0 .3em;color:#fff}
+.hero .kick{font-family:"Space Grotesk";text-transform:uppercase;letter-spacing:.14em;font-size:.78rem;color:#ffb37a}
+.hero p{color:#d5daf2;max-width:560px}
+.hero .wrap{display:grid;grid-template-columns:1fr 110px;gap:14px;align-items:end}
+.rocket{width:100%;height:auto;transition:transform 2.5s cubic-bezier(.5,0,.8,.3)}
+.rocket .stage{transition:fill .5s}
+.rocket .flame{opacity:0}
+.rocket.go{transform:translateY(-14px)}
+.rocket.go .flame{opacity:1;animation:fl .15s infinite alternate}
+@keyframes fl{to{transform:scaleY(1.25);transform-origin:60px 228px}}
+.scale{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.scale span{font-size:.78rem;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);border-radius:20px;padding:2px 9px;color:#e4e8ff;white-space:nowrap}
+.bar{height:10px;background:rgba(255,255,255,.18);border-radius:6px;overflow:hidden;margin-top:12px}.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ff8a3d,#ffd43b);transition:width .5s}
+.hero .pgt{font-size:.9rem;color:#ffd8b8;margin:.3em 0 0}
+/* --- outils CUA --- */
+.tools{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;margin-top:8px}
+.tools button{font:inherit;font-size:.85rem;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:20px;padding:4px 12px;cursor:pointer}
+.tools button[aria-pressed="true"]{background:var(--ac2);border-color:var(--ac2);color:#fff}
+/* --- navigation --- */
+nav{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}
+nav button,.btn{font:inherit;font-size:.95rem;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:12px;padding:9px 13px;cursor:pointer;min-height:44px}
+nav button.on{background:var(--ac);border-color:var(--ac);color:#fff}
+nav button.done:not(.on){border-color:var(--ok)}
+nav button.done::after{content:" ✓";color:var(--ok)}nav button.done.on::after{color:#fff}
+nav button:disabled{opacity:.5;cursor:not-allowed}
+.btn.p{background:var(--ac);color:#fff;border-color:var(--ac);font-weight:700}
+.btn:disabled{opacity:.6;cursor:default}
+.mhead{display:flex;gap:12px;align-items:center}
+.mhead .ico{font-size:2rem;line-height:1}
+.mhead .tag{font-family:"Space Grotesk";font-size:.8rem;letter-spacing:.1em;text-transform:uppercase;color:var(--ac)}
+.story{background:var(--hl);border-left:4px solid var(--ac);border-radius:10px;padding:10px 14px;margin:10px 0}
+.cours{border-left:4px solid var(--ac2);padding:2px 16px 8px;margin:10px 0;background:color-mix(in srgb,var(--ac2) 6%,transparent);border-radius:10px}
+.def{background:var(--card);border:2px solid var(--ac2);border-radius:12px;padding:10px 14px;margin:10px 0;text-align:center;font-size:1.1rem}
+.ex{background:var(--card);border:1px dashed var(--bd);border-radius:10px;padding:8px 12px;margin:8px 0}
+.warn{background:color-mix(in srgb,var(--ko) 10%,transparent);border-radius:10px;padding:8px 12px;margin:8px 0}
+table{border-collapse:collapse;width:100%;font-size:.95rem;margin:8px 0}td,th{border:1px solid var(--bd);padding:6px 9px;text-align:left;vertical-align:top}th{background:var(--hl)}
+.tw{overflow-x:auto}
+/* --- questions --- */
+.q{border-top:1px solid var(--bd);padding-top:14px;margin-top:14px}
+.qh{display:flex;gap:10px;align-items:flex-start}
+.qh p{flex:1;margin:0}
+.num{flex:none;display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--ac2);color:#fff;font-weight:700;font-size:.9rem}
+.spk{flex:none;border:1px solid var(--bd);background:var(--card);border-radius:50%;width:36px;height:36px;cursor:pointer;font-size:1rem}
+.opts{display:grid;gap:6px;margin:10px 0 0 40px}
+.o{display:block;width:100%;text-align:left}
+.o.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 16%,transparent)}
+.o.ko{border-color:var(--ko);background:color-mix(in srgb,var(--ko) 14%,transparent)}
+.o:disabled:not(.ok):not(.ko){opacity:.6}
+.sci{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:10px 0 0 40px;font-size:1.1rem}
+.sci input{font:inherit;padding:8px;border:2px solid var(--bd);border-radius:8px;background:var(--card);color:var(--tx);width:120px}
+.sci sup input{width:62px;font-size:.95rem;padding:5px;vertical-align:6px}
+.sci input:focus{outline:none;border-color:var(--ac2)}
+.sci input.ok{border-color:var(--ok)}.sci input.ko{border-color:var(--ko)}
+.hint{margin:8px 0 0 40px;font-size:.93rem}.hint summary{cursor:pointer;color:var(--ac2)}
+.fb{margin:8px 0 0 40px;font-size:.96rem}.fb.ok{color:var(--ok)}.fb.ko{color:var(--ko)}
+.fb .why{color:var(--tx)}
+.res{margin-top:16px;padding:14px;border-radius:12px;border:1px solid var(--bd)}
+.okk{background:color-mix(in srgb,var(--ok) 14%,transparent)}.koo{background:color-mix(in srgb,var(--ko) 11%,transparent)}
+/* --- bilan --- */
+.fr{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));margin:12px 0}
+.fr label{display:grid;gap:4px;font-weight:700}
+.fr input{font:inherit;padding:9px;border:2px solid var(--bd);border-radius:8px;background:var(--card);color:var(--tx)}
+textarea{width:100%;font:13px/1.4 ui-monospace,monospace;background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:8px;padding:8px;margin-top:8px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+/* --- aide-mémoire --- */
+#memoBtn{position:fixed;right:14px;bottom:14px;z-index:20;border-radius:30px;box-shadow:0 4px 14px rgba(0,0,0,.25);background:var(--ac2);color:#fff;border-color:var(--ac2);font-weight:700}
+#memo{position:fixed;right:14px;bottom:72px;z-index:20;width:min(400px,calc(100vw - 28px));max-height:70vh;overflow:auto;background:var(--card);border:2px solid var(--ac2);border-radius:14px;padding:14px;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+#memo h3{margin-top:.2em}
+footer{text-align:center;font-size:.85rem;color:var(--mut);margin:30px 0 70px}
+footer details{display:inline-block}footer input{font:inherit;padding:5px;border:1px solid var(--bd);border-radius:6px;background:var(--card);color:var(--tx);width:130px}
+.profbadge{display:inline-block;background:#ffd43b;color:#000;border-radius:10px;padding:1px 8px;font-size:.8rem;font-weight:700}
+@media (max-width:560px){.hero .wrap{grid-template-columns:1fr 70px}.opts,.sci,.hint,.fb{margin-left:0}.hero h1{font-size:1.45rem}}
+@media (prefers-reduced-motion:reduce){.rocket,.bar i{transition:none}.rocket.go .flame{animation:none}}
+</style>
+</head>
+<body>
+<main>
+<header class="card hero">
+  <div class="wrap">
+    <div>
+      <div class="kick">Agence spatiale ASTRA · Centre de contrôle</div>
+      <h1>🚀 Mission Précision</h1>
+      <p>Tu viens d’être recruté·e au centre de contrôle. Avant le lancement de la fusée, tu dois valider ses <b>5 étages</b>. Chaque étage correspond à une mission : lis le cours, puis réponds aux 10 questions. Une réponse validée ne peut plus être modifiée. Il faut <b>au moins 8 bonnes réponses sur 10</b> pour réussir une mission et débloquer la suivante. Sinon, tu recommences avec de nouvelles questions.</p>
+    </div>
+    <svg class="rocket" id="rocket" viewBox="0 0 120 260" role="img" aria-label="Fusée à cinq étages : chaque mission réussie allume un étage">
+      <path class="flame" d="M44 226 Q60 262 76 226 Z" fill="#ffb84d"/>
+      <path d="M60 6 C80 26 86 46 86 62 H34 C34 46 40 26 60 6Z" fill="#e9ecf7"/>
+      <circle cx="60" cy="46" r="8" fill="#4fc3d9" stroke="#fff" stroke-width="2"/>
+      <g stroke="#ffffff" stroke-opacity=".5" stroke-width="1.5">
+        <rect class="stage" id="st4" x="34" y="64" width="52" height="30" rx="3"/>
+        <rect class="stage" id="st3" x="34" y="96" width="52" height="30" rx="3"/>
+        <rect class="stage" id="st2" x="34" y="128" width="52" height="30" rx="3"/>
+        <rect class="stage" id="st1" x="34" y="160" width="52" height="30" rx="3"/>
+        <rect class="stage" id="st0" x="34" y="192" width="52" height="30" rx="3"/>
+      </g>
+      <g fill="#ff8a3d"><path d="M34 182 L14 222 L34 222Z"/><path d="M86 182 L106 222 L86 222Z"/></g>
+      <g fill="#fff" font-family="Space Grotesk,sans-serif" font-size="13" font-weight="700" text-anchor="middle">
+        <text x="60" y="84">5</text><text x="60" y="116">4</text><text x="60" y="148">3</text><text x="60" y="180">2</text><text x="60" y="212">1</text></g>
+    </svg>
+  </div>
+  <div class="scale" aria-label="Échelle des tailles">
+    <span>atome · 10<sup>−10</sup> m</span><span>virus · 10<sup>−7</sup> m</span><span>cheveu · 10<sup>−4</sup> m</span><span>toi · 10<sup>0</sup> m</span><span>Terre · 10<sup>7</sup> m</span><span>Soleil · 10<sup>11</sup> m</span><span>univers · 10<sup>26</sup> m</span>
+  </div>
+  <div class="bar"><i id="pg"></i></div>
+  <p class="pgt" id="pgt"></p>
+</header>
+
+<div class="tools" role="group" aria-label="Options de lecture">
+  <button id="tFacile" aria-pressed="false">👓 Lecture facilitée</button>
+  <button id="tBig" aria-pressed="false">🔠 Texte plus grand</button>
+  <button id="tTheme">🌓 Clair / sombre</button>
+</div>
+
+<nav id="nav" aria-label="Missions"></nav>
+<div id="lv"></div>
+
+<section class="card" id="bilan" hidden>
+  <div class="mhead"><div class="ico">📨</div><div><div class="tag">Rapport de mission</div><h2>Envoie ton bilan à ton professeur</h2></div></div>
+  <p id="bilanTxt"></p>
+  <div class="tw"><table id="bilanTab"></table></div>
+  <div class="fr">
+    <label>Prénom<input type="text" id="fp" autocomplete="given-name"></label>
+    <label>Nom<input type="text" id="fn" autocomplete="family-name"></label>
+    <label>Classe<input type="text" id="fc" placeholder="ex. 2de 4"></label>
+  </div>
+  <div class="row">
+    <button class="btn p" id="sendBtn">📨 Envoyer mes résultats</button>
+    <button class="btn" id="resetBtn">🔄 Recommencer</button>
+  </div>
+  <p id="sendMsg" class="mut" aria-live="polite"></p>
+  <textarea id="sendTxt" rows="8" readonly hidden></textarea>
+</section>
+
+<footer>
+  Mission Précision · Physique-chimie, seconde<br>
+  <details><summary>Espace enseignant</summary>
+    <input type="password" id="profCode" placeholder="code" aria-label="Code enseignant"> <button class="btn" id="profBtn">OK</button>
+    <span id="profMsg"></span>
+  </details>
+</footer>
+</main>
+
+<button class="btn" id="memoBtn" aria-expanded="false" aria-controls="memo">📌 Aide-mémoire</button>
+<aside id="memo" hidden aria-label="Aide-mémoire">
+  <h3>📌 Aide-mémoire</h3>
+  <p><b>Écriture scientifique :</b> a × 10<sup>n</sup> avec <b>1 ≤ a &lt; 10</b> et n entier.</p>
+  <p>La virgule va vers la <b>gauche</b> → n <b>positif</b>. Vers la <b>droite</b> → n <b>négatif</b>.</p>
+  <p>10<sup>x</sup> × 10<sup>y</sup> = 10<sup>x+y</sup> &nbsp; · &nbsp; 10<sup>x</sup> / 10<sup>y</sup> = 10<sup>x−y</sup></p>
+  <p><b>Chiffres significatifs (CS) :</b> les zéros à <b>gauche</b> ne comptent pas, les zéros à <b>droite</b> comptent, la puissance de 10 ne compte pas.</p>
+  <table><tr><th>Opération</th><th>On garde…</th></tr>
+  <tr><td>+ ou −</td><td>la <b>décimale la moins précise</b></td></tr>
+  <tr><td>× ou ÷</td><td>le <b>plus petit nombre de CS</b></td></tr></table>
+  <p class="mut">Les nombres exacts (2, π, 1 000 d’une conversion…) ne comptent pas.</p>
+</aside>
+
+<script>
+/* ======================= RÉGLAGES ======================= */
+const CONFIG={
+  worker:'https://resultatpolenord.lud-tek.workers.dev/',
+  jeu:'ecriture_scientifique',          // → fichier resultats_ecriture_scientifique.txt
+  titre:'Mission Précision – écriture scientifique et chiffres significatifs',
+  codeProf:'PROF-PC',                    // code de l’espace enseignant (débloque toutes les missions)
+  seuil:0.8,                             // 80 % pour valider une mission
+  nbQ:10
+};
+const STORE='mission_precision_v1';
+
+/* ======================= OUTILS ======================= */
+const $=s=>document.querySelector(s);
+const R=n=>Math.floor(Math.random()*n),A=a=>a[R(a.length)],RI=(a,b)=>a+R(b-a+1);
+const sh=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=R(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const cap=s=>s[0].toUpperCase()+s.slice(1);
+const mn=n=>String(n).replace('-','−');
+const P10=n=>`10<sup>${mn(n)}</sup>`;
+const sci=(a,n)=>`${a}&nbsp;×&nbsp;${P10(n)}`;
+const nz=s=>String(s).trim().replace(/[\s  ]/g,'').replace(/\./g,',').replace(/−/g,'-').replace(/^\+/,'');
+const pN=s=>parseFloat(nz(s).replace(',','.'));
+const uniq=a=>[...new Set(a)];
+function grp(s){s=String(s);let neg=s[0]==='-';if(neg)s=s.slice(1);let [i,d]=s.split(',');i=i.replace(/\B(?=(\d{3})+(?!\d))/g,' ');if(d!==undefined)d=d.replace(/(\d{3})(?=\d)/g,'$1 ');return (neg?'−':'')+i+(d!==undefined?','+d:'')}
+/* écriture décimale de « a × 10^n » en gardant exactement les chiffres de a */
+function dfs(a,n){let neg=a[0]==='-';if(neg)a=a.slice(1);let [ip,dp='']=a.split(',');const dg=ip+dp,p=ip.length+n;let r;
+  if(p<=0)r='0,'+'0'.repeat(-p)+dg;else if(p>=dg.length)r=dg+'0'.repeat(p-dg.length);else r=dg.slice(0,p)+','+dg.slice(p);
+  r=r.replace(/^0+(?=\d)/,'');return (neg?'-':'')+r}
+const aD=D=>D[0]+(D.length>1?','+D.slice(1):'');
+function randD(c,tz){let D=String(RI(1,9));for(let k=1;k<c;k++)D+=R(10);if(tz&&c>1&&Math.random()<.35)D=D.slice(0,-1)+'0';return D}
+function roundD(D,c){if(D.length<=c)return{D:D.padEnd(c,'0'),carry:0};let h=D.slice(0,c);if(+D[c]>=5){const s=String(+h+1);if(s.length>c)return{D:s.slice(0,c),carry:1};h=s}return{D:h,carry:0}}
+const countCS=s=>String(s).split('×')[0].replace(/<[^>]*>/g,'').replace(/[^0-9]/g,'').replace(/^0+/,'').length;
+function fmtDec(k,m){let s=String(k).padStart(m+1,'0');return m>0?s.slice(0,-m)+','+s.slice(-m):s}
+const PREC=['à l’unité','au dixième','au centième','au millième'];
+function fmtT(s){s=Math.round(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return (h?h+' h ':'')+(h||m?m+' min ':'')+x+' s'}
+function mc(q,good,bad,e,h){const o=sh(uniq([good,...bad.filter(b=>b!==good)]));return{t:'mc',q,o,a:o.indexOf(good),e,h:h||'Relis le cours ou ouvre l’aide-mémoire 📌 en bas à droite.'}}
+/* toExponential « sûr » : null si l’arrondi tombe trop près d’un 5 */
+function sciOf(x,c){const m=Math.abs(x)/10**Math.floor(Math.log10(Math.abs(x)))*10**(c-1),f=m-Math.floor(m);if(Math.abs(f-.5)<.003)return null;
+  const [mm,ee]=x.toExponential(c-1).split('e');return{a:mm.replace('.',','),n:+ee}}
+function rawCalc(x){if(Math.abs(x)>=1e-3&&Math.abs(x)<1e10){return grp(String(+x.toPrecision(10)).replace('.',','))}const [m,e]=x.toExponential(9).split('e');return sci(String(+m).replace('.',','),+e)}
+
+/* ======================= DONNÉES RÉELLES ======================= */
+const OBJ=[["le diamètre d’un atome d’hydrogène","1,06",-10,"m"],["la taille d’un virus de la grippe","1,0",-7,"m"],["la longueur d’une bactérie <i>E. coli</i>","2",-6,"m"],
+["le diamètre d’un globule rouge","7,5",-6,"m"],["l’épaisseur d’un cheveu","8",-5,"m"],["le diamètre d’un grain de sable","5",-4,"m"],["la longueur d’une fourmi","5",-3,"m"],
+["la hauteur de la tour Eiffel","3,30",2,"m"],["l’altitude de la Station spatiale internationale","4,0",5,"m"],["le rayon de la Terre","6,37",6,"m"],["la distance Terre–Lune","3,84",8,"m"],
+["la distance Terre–Soleil","1,50",11,"m"],["une année-lumière","9,46",15,"m"],
+["la masse d’un électron","9,11",-31,"kg"],["la masse d’un atome de carbone","1,99",-26,"kg"],["la masse d’un grain de riz","2,5",-5,"kg"],["la masse d’une fourmi","3",-6,"kg"],
+["la masse de la Station spatiale internationale","4,2",5,"kg"],["la masse de la Lune","7,35",22,"kg"],["la masse de la Terre","5,97",24,"kg"],["la masse du Soleil","1,99",30,"kg"],
+["la vitesse de la lumière dans le vide","3,00",8,"m·s⁻¹"],["la valeur absolue de la charge d’un électron","1,60",-19,"C"],
+["le nombre d’habitants sur Terre","8,1",9,""],["le nombre de cellules d’un corps humain","3",13,""],["le nombre de neurones d’un cerveau humain","8,6",10,""]];
+const SMALL=OBJ.filter(o=>Math.abs(o[2])<=12);
+const INSTR=[["La balance du laboratoire affiche","g"],["Le chronomètre de la station indique","s"],["Le capteur de pression mesure","Pa"],["Le pied à coulisse affiche","mm"],["Le télémètre laser mesure","m"],["Le thermomètre de la soute indique","°C"],["Le multimètre affiche","V"],["Le compteur de la sonde indique","km"]];
+const INS=[["la longueur d’un crayon",[["un mètre ruban gradué au centimètre","15 cm"],["une règle graduée au millimètre","15,2 cm"],["un pied à coulisse précis au dixième de millimètre","15,23 cm"]]],
+["la masse d’une pomme",[["un pèse-personne précis à 0,1 kg","0,2 kg"],["une balance de cuisine précise au gramme","0,184 kg"],["une balance de laboratoire précise au centième de gramme","0,18437 kg"]]],
+["la durée d’un 100 m",[["l’horloge du stade, à la seconde","10 s"],["un chronomètre de téléphone, au dixième de seconde","9,6 s"],["le chronométrage officiel, au centième de seconde","9,58 s"]]],
+["un volume d’eau",[["un verre doseur gradué tous les 50 mL","0,25 L"],["une éprouvette graduée au millilitre","0,248 L"],["une burette graduée au dixième de millilitre","0,2483 L"]]],
+["la température d’un bain",[["un thermomètre d’aquarium gradué au degré","37 °C"],["un thermomètre de laboratoire au dixième de degré","36,8 °C"],["une sonde numérique au centième de degré","36,84 °C"]]]];
+const H_SCI='Place la virgule juste après le premier chiffre non nul. Compte de combien de rangs elle s’est déplacée : vers la gauche → exposant positif ; vers la droite → exposant négatif.';
+const H_CS='Les zéros à gauche ne comptent pas, les zéros à droite comptent, la puissance de 10 ne compte pas.';
+
+/* ======================= MISSION 1 : écriture scientifique ======================= */
+function G1conv(){const [nm,a,n,u]=A(SMALL),d=dfs(a,n);return{t:'sci',mode:'val',a,n,u,
+  q:`${cap(nm)} vaut <b>${grp(d)} ${u}</b>. Écris cette valeur en écriture scientifique.`,h:H_SCI,
+  e:`${grp(d)} ${u} = ${sci(a,n)} ${u} : la virgule s’est déplacée de ${Math.abs(n)} rang${Math.abs(n)>1?'s':''} vers la ${n>0?'gauche (grand nombre → exposant positif)':'droite (nombre inférieur à 1 → exposant négatif)'}.`}}
+function G1norm(){const [nm,a,n,u]=A(OBJ),k=A([1,2,3,-1,-2]),a2=dfs(a,k),n2=n-k;return{t:'sci',mode:'val',a,n,u,
+  q:`Un technicien a noté ${nm} sous la forme <b>${sci(a2,n2)} ${u}</b>. Ce n’est pas une écriture scientifique : corrige-la.`,
+  h:'Écris d’abord le nombre devant la puissance de 10 en écriture scientifique, puis additionne les exposants : 10<sup>x</sup> × 10<sup>y</sup> = 10<sup>x+y</sup>.',
+  e:`${a2} = ${sci(a,k)}, donc ${sci(a2,n2)} = ${a} × ${P10(k)} × ${P10(n2)} = ${sci(a,n)} ${u}.`}}
+function G1dec(){const [nm,a,n,u]=A(SMALL.filter(o=>Math.abs(o[2])<=9)),good=grp(dfs(a,n));
+  const bad=uniq([dfs(a,n+1),dfs(a,n-1),dfs(a,-n),dfs(a,n+2)].map(grp)).filter(x=>x!==good).slice(0,3);
+  return mc(`${cap(nm)} vaut <b>${sci(a,n)} ${u}</b>. Quelle est son écriture décimale ?`,good,bad,`${sci(a,n)} : on déplace la virgule de ${Math.abs(n)} rang${Math.abs(n)>1?'s':''} vers la ${n>0?'droite':'gauche'}, soit ${good} ${u}.`,'Si l’exposant est positif, le nombre est grand : la virgule part vers la droite. S’il est négatif, le nombre est plus petit que 1.')}
+function G1form(){const [nm,a,n,u]=A(OBJ),good=sci(a,n);
+  return mc(`Toutes ces écritures sont égales à ${nm}. Laquelle est une <b>écriture scientifique</b> ?`,good+' '+u,[sci(dfs(a,1),n-1)+' '+u,sci(dfs(a,-1),n+1)+' '+u,sci(dfs(a,2),n-2)+' '+u],
+  `Seule ${good} respecte la règle 1 ≤ a &lt; 10.`,'Regarde le nombre devant la puissance de 10 : il doit être compris entre 1 (inclus) et 10 (exclu).')}
+function G1cmp(){const u=A(['m','kg']);let p=sh(OBJ.filter(o=>o[3]===u)).slice(0,3);const big=Math.random()<.5;
+  const v=o=>pN(o[1])*10**o[2],show=o=>{const f=R(3);if(f===0||Math.abs(o[2])>6)return f===1?sci(dfs(o[1],1),o[2]-1):sci(o[1],o[2]);return grp(dfs(o[1],o[2]))};
+  const ord=[...p].sort((x,y)=>v(x)-v(y)),good=big?ord[2]:ord[0],lab=o=>`${cap(o[0])} : ${show(o)} ${u}`,L=p.map(lab);
+  return{...mc(`Laquelle de ces grandeurs est la plus ${big?'grande':'petite'} ?`,L[p.indexOf(good)],L.filter((_,i)=>p[i]!==good),
+  `En écriture scientifique : ${ord.map(o=>sci(o[1],o[2])).join(' &lt; ')} ${u}. On compare d’abord les exposants.`,'Écris toutes les valeurs en écriture scientifique, puis compare les exposants : le plus grand exposant donne la plus grande valeur.')}}
+function G1pow(){let x=RI(-9,9)||4,y=RI(-9,9)||-3;const mul=Math.random()<.5,g=mul?x+y:x-y;
+  const bad=uniq((mul?[x*y,x-y,-(x+y)]:[x+y,y-x,x*y]).concat([g+1,g-1,g+2])).filter(z=>z!==g).slice(0,3);
+  return mc(`Calcule : <b>${P10(x)} ${mul?'×':'÷'} ${P10(y)}</b>`,P10(g),bad.map(P10),mul?`On additionne les exposants : ${mn(x)} + (${mn(y)}) = ${mn(g)}.`:`On soustrait les exposants : ${mn(x)} − (${mn(y)}) = ${mn(g)}.`,'10<sup>x</sup> × 10<sup>y</sup> = 10<sup>x+y</sup> et 10<sup>x</sup> / 10<sup>y</sup> = 10<sup>x−y</sup>. Attention aux signes !')}
+
+/* ======================= MISSION 2 : chiffres significatifs ======================= */
+function G2count(){const c=RI(1,5),D=randD(c,true),a=aD(D),[ctx,u]=A(INSTR),f=R(4);let s,notes=[];
+  if(f===0){s=grp(dfs(a,RI(-4,-1)));notes.push('Les zéros à gauche ne comptent pas.')}
+  else if(f===1){s=grp(dfs(a,RI(0,c-1)))}
+  else if(f===2){s=sci(a,RI(-9,9)||5);notes.push('La puissance de 10 ne compte pas.')}
+  else{const k=RI(-2,c-1);s=sci(dfs(a,k),RI(-8,8)||3);notes.push('La puissance de 10 ne compte pas.');if(k<0)notes.push('Les zéros à gauche ne comptent pas.')}
+  if(D.endsWith('0'))notes.push('Le zéro à droite compte : il indique la précision.');
+  return{t:'int',a:c,u:'CS',q:`${ctx} <b>${s} ${u}</b>. Combien de chiffres significatifs comporte cette valeur ?`,h:H_CS,
+  e:`Chiffres significatifs : ${D.split('').join(' ')} → <b>${c} CS</b>. ${notes.join(' ')}`}}
+function G2round(){const c0=RI(4,6),D=randD(c0,false),E=RI(-5,6),c=RI(1,3),r=roundD(D,c),a=aD(r.D),n=E+r.carry,[ctx,u]=A(INSTR);
+  const val=(E>=-3&&E<=c0-1)?grp(dfs(aD(D),E)):sci(aD(D),E);
+  return{t:'sci',mode:'exact',a,n,u,q:`${ctx} <b>${val} ${u}</b>, mais l’appareil n’est fiable qu’à <b>${c} chiffre${c>1?'s':''} significatif${c>1?'s':''}</b>. Écris cette valeur avec ${c} CS, en écriture scientifique.`,
+  h:'Écris d’abord la valeur en écriture scientifique, puis arrondis le nombre a pour qu’il garde exactement le bon nombre de chiffres.',
+  e:`${val} = ${sci(aD(D),E)} ; en gardant ${c} CS (arrondi) : <b>${sci(a,n)} ${u}</b>.`}}
+function G2prec(){const c=RI(1,2),D=randD(c,false),k=RI(1,2),u=A(['m','g','s','L']);let o1,o2;
+  if(Math.random()<.5){o1=sci(aD(D),c+k-1)+' '+u;o2=grp(D+'0'.repeat(k))+' '+u}else{const v=dfs(aD(D),c-1);o1=v+' '+u;o2=v+','+'0'.repeat(k)+' '+u}
+  const [x,y]=sh([o1,o2]);
+  return mc(`Deux capteurs mesurent la même grandeur. L’un affiche <b>${x}</b>, l’autre <b>${y}</b>. Quelle valeur est la plus précise ?`,o2,[o1,'Les deux ont la même précision'],
+  `${o1} a ${c} CS ; ${o2} a ${c+k} CS. Plus une valeur a de chiffres significatifs, plus elle est précise (comme 500 m, plus précis que 5 × 10<sup>2</sup> m).`,H_CS)}
+function G2instr(){const [obj,L]=A(INS),[ins,val]=A(L);
+  return mc(`On mesure ${obj} avec trois instruments différents. Quelle valeur a été obtenue avec <b>${ins}</b> ?`,val,L.map(x=>x[1]).filter(x=>x!==val),
+  `${ins.replace(/^(un|une|le|l’)\s?/,m=>cap(m))} donne ${val} (${countCS(val)} CS). Plus l’instrument est précis, plus la valeur a de chiffres significatifs.`,'Un instrument très précis permet d’écrire plus de chiffres significatifs.')}
+function G2int(){const d=RI(0,2),k=RI(11,99),V=fmtDec(k,d),u=A(['m','s','g']),f=(x,y)=>`entre ${fmtDec(x,d+1)} ${u} et ${fmtDec(y,d+1)} ${u}`;
+  const good=f(10*k-5,10*k+5);const bad=[f(10*k-50,10*k+50),f(10*k-1,10*k+1),`entre ${fmtDec(k-1,d)} ${u} et ${fmtDec(k+1,d)} ${u}`];
+  return mc(`Un capteur affiche <b>${V} ${u}</b>. Entre quelles valeurs se trouve la valeur réelle ?`,good,bad,
+  `Le dernier chiffre écrit (${PREC[d].replace('à l’','l’').replace('au ','le ')}) est incertain d’une demi-unité : ${V} ${u} est ${good}. C’est pour cela que 2 m et 2,0 m ne disent pas la même chose.`,'Le dernier chiffre écrit peut varier d’une demi-unité, vers le haut ou vers le bas.')}
+
+/* ======================= MISSION 3 : addition, soustraction ======================= */
+const T3=[{u:'kg',op:'+',q:(a,b)=>`Le module cargo emporte <b>${a} kg</b> d’eau et <b>${b} kg</b> de matériel scientifique. Quelle est la masse totale chargée ?`},
+{u:'km',op:'+',q:(a,b)=>`Un astronaute court <b>${a} km</b> le matin sur le tapis de la station, puis <b>${b} km</b> le soir. Quelle distance totale a-t-il parcourue ?`},
+{u:'g',op:'+',q:(a,b)=>`Pour un gâteau, on pèse <b>${a} g</b> de farine sur une balance de cuisine et <b>${b} g</b> de levure sur une balance de précision. Quelle est la masse du mélange ?`},
+{u:'L',op:'+',q:(a,b)=>`Le réservoir d’eau de la station contient <b>${a} L</b>. On y ajoute <b>${b} L</b>. Quel est le volume final ?`},
+{u:'t',op:'-',q:(a,b)=>`La fusée embarque <b>${a} t</b> de carburant. Après le premier étage, il en reste <b>${b} t</b>. Quelle masse de carburant a été consommée ?`},
+{u:'°C',op:'-',q:(a,b)=>`Dans la serre de la station, le thermomètre indique <b>${b} °C</b> le matin et <b>${a} °C</b> le soir. De combien la température a-t-elle augmenté ?`}];
+function S3(conv){for(;;){let da,db,ka,kb,t,q,u,f=0;
+  if(conv){t=null;u='m';da=RI(0,1);db=2;ka=RI(1,9)*10**da+R(10**da);const cm=RI(5,95);kb=cm;f=1;
+    q=`Pour fixer une antenne, on assemble un tube de <b>${fmtDec(ka,da)} m</b> et un embout de <b>${cm} cm</b>. Quelle est la longueur totale, en mètres ?`}
+  else{t=A(T3);u=t.u;[da,db]=sh([0,1,2,3]).slice(0,2);ka=RI(20,400)*10**da+R(10**da);kb=RI(1,150)*10**db+R(10**db);
+    if(t.op==='-'&&ka/10**da<=kb/10**db){const x=ka,y=da;ka=kb;da=db;kb=x;db=y}}
+  const D=Math.max(da,db),m=Math.min(da,db),Aa=ka*10**(D-da),Bb=kb*10**(D-db),op=t?t.op:'+',S=op==='+'?Aa+Bb:Aa-Bb,F=10**(D-m);
+  if(S<=0||(S%F)*2===F)continue;
+  const r=Math.floor((S+F/2)/F),as=fmtDec(ka,da),bs=conv?fmtDec(kb,2):fmtDec(kb,db);
+  if(!conv)q=t.q(grp(as),grp(bs));
+  const least=da<db?as:bs;
+  return{q,u,ans:fmtDec(r,m),raw:fmtDec(S,D),m,D,S,
+   e:`${conv?`${kb} cm = ${bs} m. `:''}Calcul : ${grp(as)} ${op==='+'?'+':'−'} ${grp(bs)} = ${grp(fmtDec(S,D))} ${u}. La valeur la moins précise (${grp(least)} ${u}) est connue ${PREC[m]} : on arrondit le résultat ${PREC[m]}, soit <b>${grp(fmtDec(r,m))} ${u}</b>.`}}}
+const H_ADD='Pour une addition ou une soustraction, on regarde les décimales (pas les CS) : le résultat est aussi précis que la valeur la moins précise. Pense à mettre les valeurs dans la même unité.';
+function G3in(conv){const s=S3(conv);return{t:'dec',a:s.ans,u:s.u,q:s.q+' Donne le résultat avec la bonne précision.',h:H_ADD,e:s.e}}
+function G3prec(){const s=S3(Math.random()<.25);return mc(s.q+' <br><i>Sans calculer :</i> à quelle précision faut-il arrondir le résultat ?',PREC[s.m],PREC.filter((_,i)=>i!==s.m),s.e,H_ADD)}
+function G3calc(){for(;;){const s=S3(Math.random()<.25),rd=m=>{const F=10**(s.D-m);return fmtDec(Math.floor((s.S+F/2)/F),m)};
+  const raw=String(+(s.S/10**s.D).toFixed(s.D)).replace('.',','),c=uniq([s.ans,raw,s.m+1<s.D?rd(s.m+1):null,s.m>=1?rd(s.m-1):null,rd(s.D)].filter(Boolean).map(grp));
+  if(c.length<3||!c.includes(grp(s.ans)))continue;
+  return mc(s.q+` <br>La calculatrice affiche <b>${grp(raw)}</b>. Quelle réponse faut-il écrire (en ${s.u}) ?`,grp(s.ans),c.filter(x=>x!==grp(s.ans)).slice(0,3),s.e,H_ADD)}}
+
+/* ======================= MISSION 4 : multiplication, division ======================= */
+const T4=[{q:(x,y)=>`Le rover martien parcourt une distance <b>d = ${x} m</b> en une durée <b>t = ${y} s</b>. Calcule sa vitesse moyenne v = d / t.`,u:'m·s⁻¹',f:(a,b)=>a/b,ex:[1,3],ey:[2,3],fx:'d / t'},
+{q:(x,y)=>`Un échantillon de roche lunaire a une masse <b>m = ${x} g</b> et un volume <b>V = ${y} cm³</b>. Calcule sa masse volumique ρ = m / V.`,u:'g·cm⁻³',f:(a,b)=>a/b,ex:[1,2],ey:[0,1],fx:'m / V'},
+{q:(x,y)=>`Un panneau solaire de satellite mesure <b>L = ${x} m</b> sur <b>ℓ = ${y} m</b>. Calcule son aire S = L × ℓ.`,u:'m²',f:(a,b)=>a*b,ex:[0,1],ey:[-1,0],fx:'L × ℓ'},
+{q:(x,y)=>`Le radiateur de la station, de puissance <b>P = ${x} W</b>, fonctionne pendant <b>Δt = ${y} s</b>. Calcule l’énergie consommée E = P × Δt.`,u:'J',f:(a,b)=>a*b,ex:[2,3],ey:[2,4],fx:'P × Δt'},
+{q:(x,y)=>`Un satellite décrit une orbite circulaire de rayon <b>R = ${x} m</b> en une durée <b>T = ${y} s</b>. Calcule sa vitesse v = 2πR / T (2π est un nombre exact).`,u:'m·s⁻¹',f:(a,b)=>2*Math.PI*a/b,ex:[6,7],ey:[3,4],fx:'2π × R / T'},
+{q:(x,y)=>`On dissout une masse <b>m = ${x} g</b> de sel dans un volume <b>V = ${y} L</b> d’eau. Calcule la concentration en masse C<sub>m</sub> = m / V.`,u:'g·L⁻¹',f:(a,b)=>a/b,ex:[0,1],ey:[-1,0],fx:'m / V'},
+{q:(x,y)=>`Un sprinter parcourt <b>d = ${x} m</b> en <b>t = ${y} s</b>. Calcule sa vitesse moyenne v = d / t.`,u:'m·s⁻¹',f:(a,b)=>a/b,ex:[1,2],ey:[0,1],fx:'d / t'}];
+function meas(c,e0,e1){const D=randD(c,true),E=RI(e0,e1),a=aD(D);return{v:pN(a)*10**E,s:(E>=-3&&E<=c-1)?grp(dfs(a,E)):sci(a,E),c}}
+function S4(){for(;;){const t=A(T4),cx=RI(2,4),cy=RI(2,4),x=meas(cx,...t.ex),y=meas(cy,...t.ey),cs=Math.min(cx,cy),r=t.f(x.v,y.v),s=sciOf(r,cs);
+  if(!s||!isFinite(r)||r<=0)continue;
+  return{t,x,y,cs,r,s,q:t.q(x.s,y.s),
+   e:`Calcul : ${t.fx} = ${rawCalc(r)} ${t.u}. ${x.s} a ${x.c} CS et ${y.s} a ${y.c} CS : le résultat garde ${cs} CS, soit <b>${sci(s.a,s.n)} ${t.u}</b>.`}}}
+const H_MUL='Pour une multiplication ou une division, on compte les chiffres significatifs : le résultat a autant de CS que la donnée qui en a le moins. Les nombres exacts (2, π…) ne comptent pas.';
+function G4in(){const s=S4();return{t:'sci',mode:'exact',a:s.s.a,n:s.s.n,u:s.t.u,q:s.q+' Donne le résultat en écriture scientifique, avec le bon nombre de CS.',h:H_MUL,e:s.e}}
+function G4cs(){const s=S4();const o=uniq([s.cs,s.x.c,s.y.c,s.x.c+s.y.c,s.cs+1,s.cs-1].filter(v=>v>=1)).slice(0,4);
+  return mc(s.q+' <br><i>Sans calculer :</i> combien de chiffres significatifs doit comporter le résultat ?',`${s.cs} CS`,o.filter(v=>v!==s.cs).map(v=>`${v} CS`),s.e,H_MUL)}
+function G4calc(){for(;;){const s=S4(),alt=[sciOf(s.r,s.cs+2),sciOf(s.r,Math.max(s.x.c,s.y.c)+(s.x.c===s.y.c?1:0))].filter(Boolean);
+  const good=sci(s.s.a,s.s.n)+' '+s.t.u,bad=uniq([...alt.map(z=>sci(z.a,z.n)+' '+s.t.u),sci(s.s.a,s.s.n+1)+' '+s.t.u]).filter(z=>z!==good);
+  if(bad.length<2)continue;
+  return mc(s.q+` <br>La calculatrice affiche <b>${rawCalc(s.r)}</b>. Quelle écriture faut-il retenir ?`,good,bad.slice(0,3),s.e,H_MUL)}}
+
+/* ======================= MISSIONS ======================= */
+const M=[
+{t:'Du virus à la galaxie',tag:'Mission 1 · Écriture scientifique',ico:'🔭',
+ story:'Le télescope de la station envoie des valeurs immenses ou minuscules. Le logiciel de bord n’accepte que l’<b>écriture scientifique</b> : à toi de traduire les données.',
+ cours:`<h3>Pourquoi l’écriture scientifique ?</h3>
+<p>Décrire la matière, de l’infiniment petit (un atome) à l’infiniment grand (une galaxie), fait appel à des valeurs très différentes. L’écriture décimale devient alors illisible : qui a envie de compter les zéros de 73 500 000 000 000 000 000 000 kg ? L’écriture scientifique rend ces valeurs faciles à lire et à utiliser dans les calculs. C’est d’ailleurs ainsi que ta calculatrice affiche les très grands et les très petits nombres.</p>
+<h3>La notation</h3>
+<div class="def">a × 10<sup>n</sup> &nbsp;avec&nbsp; <b>1 ≤ a &lt; 10</b> &nbsp;et&nbsp; n entier relatif</div>
+<div class="ex"><b>Exemples.</b> Masse de la Lune : 73 500 000 000 000 000 000 000 kg = <b>7,35 × 10<sup>22</sup> kg</b>.<br>Diamètre d’un globule rouge : 0,000 007 5 m = <b>7,5 × 10<sup>−6</sup> m</b>.</div>
+<h3>Le point sur les puissances de 10</h3>
+<ul><li>10<sup>0</sup> = 1.</li><li>Pour un nombre <b>supérieur à 1</b>, l’exposant est <b>positif</b> : 1 000 = 10<sup>3</sup> ; 800 = 8 × 10<sup>2</sup>.</li>
+<li>Pour un nombre <b>entre 0 et 1</b>, l’exposant est <b>négatif</b> : 0,000 1 = 1 / 10 000 = 10<sup>−4</sup> ; 0,001 75 = 1,75 × 10<sup>−3</sup>.</li>
+<li>10<sup>x</sup> × 10<sup>y</sup> = 10<sup>x+y</sup> &nbsp;et&nbsp; 10<sup>x</sup> / 10<sup>y</sup> = 10<sup>x−y</sup>.</li></ul>
+<h3>Méthode : déplacer la virgule</h3>
+<p>On place la virgule juste après le premier chiffre non nul, puis on compte de combien de rangs elle s’est déplacée. Si elle s’est déplacée vers la <b>gauche</b>, l’exposant est <b>positif</b>. Si elle s’est déplacée vers la <b>droite</b>, il est <b>négatif</b>.</p>
+<div class="ex">a. 350 kg = 3,50 × 10<sup>2</sup> kg<br>b. 350 × 10<sup>−4</sup> kg = 3,50 × 10<sup>2</sup> × 10<sup>−4</sup> = 3,50 × 10<sup>−2</sup> kg<br>c. 0,000 87 m = 8,7 × 10<sup>−4</sup> m<br>d. 0,000 87 × 10<sup>−3</sup> m = 8,7 × 10<sup>−4</sup> × 10<sup>−3</sup> = 8,7 × 10<sup>−7</sup> m</div>`,
+ gen:()=>sh([G1conv(),G1conv(),G1conv(),G1norm(),G1norm(),G1dec(),G1form(),G1cmp(),G1pow(),G1pow()])},
+{t:'Les instruments de bord',tag:'Mission 2 · Chiffres significatifs',ico:'🎛️',
+ story:'Les capteurs de la fusée n’ont pas tous la même précision. Pour vérifier leurs mesures, tu dois savoir lire ce que disent leurs <b>chiffres significatifs</b>.',
+ cours:`<h3>Définition</h3>
+<p>Les chiffres significatifs (CS) sont les chiffres d’une valeur mesurée qui indiquent la <b>précision de la mesure</b>.</p>
+<div class="ex">Une longueur de <b>2 m</b> est comprise entre 1,5 m et 2,5 m. Une longueur de <b>2,0 m</b> est comprise entre 1,95 m et 2,05 m. En mathématiques, 2 et 2,0 sont égaux. En sciences physiques, ce zéro de plus à droite change beaucoup de choses : dans 2,0 m, le 2 <b>et</b> le 0 sont significatifs.</div>
+<h3>Compter les chiffres significatifs</h3>
+<ul><li>Un 0 est compté s’il y a au moins un chiffre différent de 0 à sa gauche. Les zéros <b>à gauche</b> ne comptent donc pas, les zéros <b>à droite</b> comptent.</li><li>Une puissance de 10 ne compte pas.</li></ul>
+<div class="ex">a. 3 120 = 3,120 × 10<sup>3</sup> → <b>4 CS</b>.<br>b. 0,03 × 10<sup>−4</sup> = 3 × 10<sup>−6</sup> → attention : <b>1 CS</b> seulement !<br>c. 5 × 10<sup>2</sup> m → 1 CS ; 500 m = 5,00 × 10<sup>2</sup> m → 3 CS. 500 m est donc une valeur plus précise que 5 × 10<sup>2</sup> m.</div>
+<h3>Arrondir à un nombre de CS donné</h3>
+<p>On écrit la valeur en écriture scientifique, puis on arrondit le nombre a pour garder le nombre de chiffres voulu.</p>
+<div class="ex">4 556 avec 2 CS : 4 556 = 4,556 × 10<sup>3</sup> → <b>4,6 × 10<sup>3</sup></b>.<br>0,004 000 avec 2 CS : → <b>4,0 × 10<sup>−3</sup></b>.</div>
+<h3>Et les instruments ?</h3>
+<p>Plus un instrument est précis, plus il permet d’écrire de chiffres significatifs. Une même pomme pèse 0,2 kg sur un pèse-personne, mais 0,184 kg sur une balance de cuisine.</p>`,
+ gen:()=>sh([G2count(),G2count(),G2count(),G2count(),G2round(),G2round(),G2round(),G2prec(),G2instr(),G2int()])},
+{t:'Le ravitaillement',tag:'Mission 3 · Addition et soustraction',ico:'📦',
+ story:'Le module cargo est chargé avec des colis pesés sur des balances différentes. Pour le bilan de masse, il faut <b>additionner et soustraire</b> sans inventer de précision.',
+ cours:`<h3>La règle</h3>
+<div class="def">Addition, soustraction : le résultat a la même précision que la valeur qui a <b>la décimale la moins précise</b>.</div>
+<div class="ex"><b>Exemple.</b> d<sub>1</sub> = 2,0 m et d<sub>2</sub> = 16 cm. On calcule D = d<sub>1</sub> + d<sub>2</sub>.<br>On convertit : d<sub>2</sub> = 0,16 m. Puis D = 2,0 + 0,16 = 2,16 m, que l’on arrondit à <b>2,2 m</b>.<br>d<sub>1</sub> est précis au dixième de mètre, d<sub>2</sub> au centième : le résultat est donc donné au dixième de mètre.</div>
+<h3>Méthode</h3>
+<ol><li>Mets toutes les valeurs dans la <b>même unité</b>.</li><li>Repère la valeur la moins précise : celle qui a le moins de décimales.</li><li>Calcule.</li><li>Arrondis le résultat à cette décimale.</li></ol>
+<div class="warn">⚠️ Pour l’addition et la soustraction, on ne compte pas les chiffres significatifs : on regarde la <b>position de la dernière décimale</b>.</div>`,
+ gen:()=>sh([G3in(true),G3in(false),G3in(false),G3in(false),G3in(false),G3in(Math.random()<.5),G3prec(),G3prec(),G3calc(),G3calc()])},
+{t:'La calculatrice menteuse',tag:'Mission 4 · Multiplication et division',ico:'🧮',
+ story:'La calculatrice de bord affiche des résultats avec dix chiffres… mais les mesures ne sont pas aussi précises ! Repère les résultats trop précis et corrige-les.',
+ cours:`<h3>La règle</h3>
+<div class="def">Multiplication, division : le résultat a le même nombre de CS que la donnée <b>qui en a le moins</b>.</div>
+<div class="ex"><b>Exemple.</b> v = 2πR / t = 2π × 5,42 / (1,5 × 10<sup>2</sup>) = 0,227 0… m·s<sup>−1</sup> → <b>2,3 × 10<sup>−1</sup> m·s<sup>−1</sup></b>.<br>2π et 10<sup>2</sup> ne sont pas issus de mesures : ce sont des valeurs exactes, on ne compte pas leurs CS. 5,42 a 3 CS et 1,5 a 2 CS, donc le résultat garde 2 CS.</div>
+<h3>Méthode</h3>
+<ol><li>Compte les CS de chaque donnée mesurée.</li><li>Garde le plus petit nombre.</li><li>Calcule sans arrondir.</li><li>Écris le résultat en écriture scientifique avec ce nombre de CS.</li></ol>
+<div class="warn">⚠️ Recopier tous les chiffres de la calculatrice, c’est prétendre que la mesure est bien plus précise qu’elle ne l’est. C’est faux scientifiquement !</div>
+<h3>Récapitulatif</h3>
+<div class="tw"><table><tr><th>Opération</th><th>Ce qu’on regarde</th><th>Exemple</th></tr>
+<tr><td>+ ou −</td><td>la décimale la moins précise</td><td>12,5 + 3,27 = 15,77 → 15,8</td></tr>
+<tr><td>× ou ÷</td><td>le plus petit nombre de CS</td><td>1,87 × 2,3 = 4,301 → 4,3</td></tr></table></div>`,
+ gen:()=>sh([G4in(),G4in(),G4in(),G4in(),G4in(),G4in(),G4cs(),G4cs(),G4calc(),G4calc()])},
+{t:'Compte à rebours',tag:'Mission 5 · Mission finale',ico:'🚀',
+ story:'T − 10 minutes avant le lancement ! Le directeur de vol te pose une dernière série de vérifications qui mélangent tout ce que tu as appris. Réussis-la pour allumer le dernier étage et lancer la fusée.',
+ cours:`<h3>Tout ce qu’il faut savoir</h3>
+<div class="tw"><table>
+<tr><th>Notion</th><th>À retenir</th></tr>
+<tr><td>Écriture scientifique</td><td>a × 10<sup>n</sup> avec 1 ≤ a &lt; 10 ; vers la gauche → n positif, vers la droite → n négatif</td></tr>
+<tr><td>Puissances de 10</td><td>10<sup>x</sup> × 10<sup>y</sup> = 10<sup>x+y</sup> ; 10<sup>x</sup> / 10<sup>y</sup> = 10<sup>x−y</sup></td></tr>
+<tr><td>Chiffres significatifs</td><td>zéros à gauche : non ; zéros à droite : oui ; puissance de 10 : non</td></tr>
+<tr><td>+ ou −</td><td>arrondir à la décimale la moins précise</td></tr>
+<tr><td>× ou ÷</td><td>garder le plus petit nombre de CS</td></tr></table></div>
+<p>Tu peux aussi ouvrir l’aide-mémoire 📌 à tout moment, en bas à droite de l’écran.</p>`,
+ gen:()=>sh([G1conv(),G1norm(),G1pow(),G2count(),G2round(),G2prec(),G3in(Math.random()<.4),G3calc(),G4in(),G4calc()])}];
+
+/* ======================= ÉTAT, SAUVEGARDE, ACTIVITÉ ======================= */
+let S={passed:M.map(()=>false),stats:M.map(()=>({a:0,ok:0,tot:0,best:0})),act:{active:0,exits:0,away:0,copies:0,pastes:0,hints:0,qt:[]},sent:false,prefs:{}};
+try{const o=JSON.parse(localStorage.getItem(STORE)||'null');if(o&&o.passed&&o.passed.length===M.length)S=Object.assign(S,o)}catch(e){}
+const save=()=>{try{localStorage.setItem(STORE,JSON.stringify(S))}catch(e){}};
+let prof=false,cur=0,lastT=Date.now(),hiddenAt=0;
+const st=M.map(()=>({qs:[],an:[],rd:0}));
+setInterval(()=>{if(document.visibilityState==='visible'){S.act.active++;if(S.act.active%10===0)save()}},1000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){S.act.exits++;hiddenAt=Date.now();save()}else if(hiddenAt){S.act.away+=Math.round((Date.now()-hiddenAt)/1000);hiddenAt=0;save()}});
+document.addEventListener('copy',()=>{S.act.copies++;save()});
+document.addEventListener('paste',()=>{S.act.pastes++;save()});
+
+/* ======================= AFFICHAGE ======================= */
+function qh(q,i,j){let b;const id=i+'_'+j;
+  if(q.t==='mc')b=`<div class="opts">${q.o.map((o,k)=>`<button class="btn o" data-mc="${id}" data-k="${k}">${String.fromCharCode(65+k)}. ${o}</button>`).join('')}</div>`;
+  else if(q.t==='sci')b=`<div class="sci"><input id="a${id}" inputmode="decimal" autocomplete="off" aria-label="Nombre a" placeholder="a"> × 10<sup><input id="n${id}" inputmode="text" autocomplete="off" aria-label="Exposant n" placeholder="n"></sup> <span>${q.u||''}</span> <button class="btn p" data-v="${id}">Valider</button></div>`;
+  else b=`<div class="sci"><input id="a${id}" inputmode="decimal" autocomplete="off" aria-label="Ta réponse" placeholder="ta réponse"> <span>${q.u||''}</span> <button class="btn p" data-v="${id}">Valider</button></div>`;
+  return `<div class="q" id="q${id}"><div class="qh"><span class="num">${j+1}</span><p>${q.q}</p>${'speechSynthesis' in window?`<button class="spk" data-s="${id}" aria-label="Écouter la question" title="Écouter la question">🔊</button>`:''}</div>${b}<details class="hint" data-h="${id}"><summary>💡 Un indice ?</summary>${q.h}</details><div class="fb" id="f${id}" aria-live="polite"></div></div>`}
+function newRound(i){const s=st[i];s.rd++;s.qs=M[i].gen();s.an=s.qs.map(()=>null);$('#qz'+i).innerHTML=s.qs.map((q,j)=>qh(q,i,j)).join('');$('#rs'+i).innerHTML='';$('#rd'+i).textContent='· série '+s.rd;lastT=Date.now();
+  $('#qz'+i).querySelectorAll('details.hint').forEach(d=>d.addEventListener('toggle',()=>{if(d.open&&!d.dataset.c){d.dataset.c=1;S.act.hints++;save()}}))}
+function build(){
+  $('#nav').innerHTML=M.map((m,i)=>`<button id="n${i}" data-go="${i}"></button>`).join('')+`<button id="nB" data-go="B">📨 Bilan</button>`;
+  $('#lv').innerHTML=M.map((m,i)=>`<section class="card" id="s${i}" hidden>
+    <div class="mhead"><div class="ico">${m.ico}</div><div><div class="tag">${m.tag}</div><h2>${m.t}</h2></div></div>
+    <div class="story">${m.story}</div>
+    <details open class="cours-wrap"><summary><b>📘 Le cours</b> (à lire avant de répondre)</summary><div class="cours">${m.cours}</div></details>
+    <h3>Questionnaire <span class="mut" id="rd${i}"></span></h3>
+    <div id="qz${i}"></div><div id="rs${i}" aria-live="polite"></div></section>`).join('');
+  M.forEach((_,i)=>newRound(i));
+  const first=S.passed.findIndex(p=>!p);go(first<0?'B':first);upd()}
+function go(i){if(i!=='B'&&!prof&&i>0&&!S.passed[i-1])return;cur=i;
+  M.forEach((_,k)=>{$('#s'+k).hidden=k!==i;$('#n'+k).classList.toggle('on',k===i)});$('#bilan').hidden=i!=='B';$('#nB').classList.toggle('on',i==='B');
+  if(i==='B')showBilan();lastT=Date.now();scrollTo({top:0})}
+function upd(){const p=S.passed.filter(Boolean).length;
+  M.forEach((m,i)=>{const b=$('#n'+i),lock=!prof&&i>0&&!S.passed[i-1];b.disabled=lock;b.classList.toggle('done',S.passed[i]);b.textContent=(lock?'🔒 ':m.ico+' ')+'Mission '+(i+1);
+    $('#st'+i).style.fill=S.passed[i]?['#ff8a3d','#ffa94d','#ffc078','#4fc3d9','#74c0fc'][i]:'rgba(255,255,255,.12)'});
+  $('#pg').style.width=(p*20)+'%';$('#pgt').innerHTML=(p===5?'🚀 Tous les étages sont validés : décollage !':`${p} / 5 étages validés`)+(prof?' <span class="profbadge">Mode enseignant</span>':'');
+  $('#rocket').classList.toggle('go',p===5)}
+
+/* ======================= CORRECTION ======================= */
+function fin(i,j,ok,extra){const s=st[i],q=s.qs[j],f=$('#f'+i+'_'+j);s.an[j]=ok;
+  const now=Date.now(),dt=Math.round((now-lastT)/1000);lastT=now;S.act.qt.push([i+1,dt,ok?1:0]);if(S.act.qt.length>400)S.act.qt.shift();
+  S.stats[i].tot++;if(ok)S.stats[i].ok++;save();
+  f.className='fb '+(ok?'ok':'ko');f.innerHTML=(ok?'✅ <b>Bravo !</b> ':'❌ <b>Ce n’est pas ça.</b> Ta réponse est verrouillée. ')+(extra?extra+' ':'')+`<span class="why">${q.e}</span>`;
+  if(s.an.every(x=>x!==null))endRound(i);upd()}
+function chkMC(id,k){const [i,j]=id.split('_').map(Number),s=st[i],q=s.qs[j];if(s.an[j]!==null)return;
+  const bs=$('#q'+id).querySelectorAll('.o');bs.forEach((b,x)=>{b.disabled=true;if(x===q.a)b.classList.add('ok')});if(k!==q.a)bs[k].classList.add('ko');fin(i,j,k===q.a)}
+function chkIn(id){const [i,j]=id.split('_').map(Number),s=st[i],q=s.qs[j];if(s.an[j]!==null)return;const ia=$('#a'+id),inn=$('#n'+id);
+  const av=nz(ia.value);if(!av){ia.focus();return}let ok=false,extra='';
+  if(q.t==='sci'){const nv=nz(inn.value);if(!/^-?\d+$/.test(nv)){inn.focus();return}const n=+nv,an=pN(av);
+    if(isNaN(an)){ia.focus();return}
+    const same=Math.abs(an*10**n-pN(q.a)*10**q.n)<=1e-9*Math.abs(pN(q.a)*10**q.n);
+    ok=q.mode==='val'?(n===q.n&&Math.abs(an-pN(q.a))<1e-9):(n===q.n&&av===q.a);
+    if(!ok&&same&&!(an>=1&&an<10))extra='Ta valeur est juste, mais ce n’est pas une écriture scientifique : il faut 1 ≤ a &lt; 10.';
+    else if(!ok&&same)extra='Ta valeur est juste, mais pas avec le bon nombre de chiffres significatifs.';
+    else if(!ok&&q.mode==='exact'&&n===q.n&&Math.abs(an-pN(q.a))<.5*10**(1-countCS(q.a)))extra='Tu es très proche : vérifie l’arrondi et le nombre de chiffres significatifs.';
+    inn.disabled=true;inn.classList.add(ok?'ok':'ko')}
+  else if(q.t==='int'){if(!/^\d+$/.test(av)){ia.focus();return}ok=+av===q.a}
+  else{if(isNaN(pN(av))){ia.focus();return}ok=av===nz(q.a);if(!ok&&Math.abs(pN(av)-pN(q.a))<1e-9)extra='La valeur est juste, mais pas avec la bonne précision (nombre de décimales).'}
+  ia.disabled=true;ia.classList.add(ok?'ok':'ko');$('#q'+id).querySelector('[data-v]').disabled=true;
+  fin(i,j,ok,extra+(ok?'':` Réponse attendue : <b>${q.t==='sci'?sci(q.a,q.n):grp(q.a)} ${q.u||''}</b>.`))}
+function endRound(i){const n=st[i].qs.length,g=st[i].an.filter(Boolean).length,need=Math.ceil(n*CONFIG.seuil),r=$('#rs'+i),T=S.stats[i];T.a++;T.best=Math.max(T.best,g);
+  if(g>=need){S.passed[i]=true;
+    r.innerHTML=`<div class="res okk"><b>🎉 Étage ${i+1} validé : ${g}/${n} !</b><br>${i<4?`<button class="btn p" data-go="${i+1}">Passer à la mission ${i+2} →</button>`:'<b>🚀 La fusée décolle ! Va dans l’onglet Bilan pour envoyer tes résultats.</b> <button class="btn p" data-go="B">📨 Aller au bilan</button>'}</div>`}
+  else r.innerHTML=`<div class="res koo"><b>Score : ${g}/${n}.</b> Il faut au moins ${need}/${n} pour valider l’étage. Relis le cours et les corrections, puis recommence avec de nouvelles questions.<br><button class="btn p" data-retry="${i}">🔄 Nouvelle série de questions</button></div>`;
+  save();upd()}
+
+/* ======================= BILAN ET ENVOI ======================= */
+function totals(){const T=S.stats.reduce((a,x)=>a+x.tot,0),O=S.stats.reduce((a,x)=>a+x.ok,0);return{T,O,pc:T?Math.round(100*O/T):0,p:S.passed.filter(Boolean).length}}
+function activite(){const a=S.act,qt=a.qt,avg=qt.length?Math.round(qt.reduce((s,x)=>s+x[1],0)/qt.length):0,fast=qt.filter(x=>x[1]<5).length;
+  const per=M.map((_,i)=>{const l=qt.filter(x=>x[0]===i+1);return l.length?`M${i+1} [${l.map(x=>x[1]+(x[2]?'':'✗')).join(',')}]`:''}).filter(Boolean).join(' ');
+  return `Temps actif ${fmtT(a.active)} · Sorties de page ${a.exits} (${fmtT(a.away)} hors page) · Copier ${a.copies} · Coller ${a.pastes} · Indices ouverts ${a.hints} · Temps moyen par question ${avg} s · Réponses en moins de 5 s : ${fast} · Temps par question en s (✗ = faux) : ${per}`}
+function showBilan(){const {T,O,pc,p}=totals();
+  $('#bilanTxt').innerHTML=`<b>${p}/5 missions réussies</b> · ${O} bonnes réponses sur ${T} (<b>${pc} %</b>) · temps de travail : ${fmtT(S.act.active)}.`+(p<5?'<br><span class="mut">Tu n’as pas encore validé toutes les missions. Tu peux quand même envoyer ton bilan si ton professeur te le demande.</span>':'');
+  $('#bilanTab').innerHTML='<tr><th>Mission</th><th>Séries</th><th>Meilleur score</th><th>Bonnes réponses</th><th>Validée</th></tr>'+M.map((m,i)=>{const x=S.stats[i];return `<tr><td>${i+1}. ${m.t}</td><td>${x.a}</td><td>${x.best}/10</td><td>${x.tot?Math.round(100*x.ok/x.tot):0} %</td><td>${S.passed[i]?'✅':'—'}</td></tr>`}).join('')}
+async function send(){const pr=$('#fp').value.trim(),nm=$('#fn').value.trim(),cl=$('#fc').value.trim(),msg=$('#sendMsg');
+  if(!pr||!nm||!cl){msg.textContent='⚠️ Complète ton prénom, ton nom et ta classe.';return}
+  const {T,O,pc,p}=totals();
+  const payload={jeu:CONFIG.jeu,titre:CONFIG.titre,prenom:pr,nom:nm[0].toUpperCase()+'.',classe:cl,score:`${O}/${T}`,pourcentage:pc,temps:fmtT(S.act.active),
+    missions:`${p}/5`,details:M.map((m,i)=>`M${i+1} ${S.passed[i]?'✔':'✘'} séries ${S.stats[i].a}, meilleur ${S.stats[i].best}/10`).join(' | '),
+    date:new Date().toLocaleString('fr-FR'),activite:activite()};
+  const b=$('#sendBtn');b.disabled=true;msg.textContent='⏳ Envoi en cours…';
+  try{const r=await fetch(CONFIG.worker,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});if(!r.ok)throw new Error(r.status);
+    S.sent=true;save();msg.innerHTML='✅ <b>Résultats envoyés à ton professeur.</b> Bravo pour ton travail !';$('#sendTxt').hidden=true}
+  catch(e){b.disabled=false;msg.innerHTML='❌ L’envoi n’a pas fonctionné (vérifie ta connexion, puis réessaie). Si cela ne marche toujours pas, fais une capture d’écran du texte ci-dessous pour ton professeur.';
+    const t=$('#sendTxt');t.hidden=false;t.value=Object.entries(payload).map(([k,v])=>k+' : '+v).join('\n')}}
+let resetArm=0;
+function reset(){const b=$('#resetBtn');if(!resetArm){resetArm=1;b.textContent='⚠️ Clique encore pour tout effacer';setTimeout(()=>{resetArm=0;b.textContent='🔄 Recommencer'},4000);return}
+  try{localStorage.removeItem(STORE)}catch(e){}const prefs=S.prefs;
+  S={passed:M.map(()=>false),stats:M.map(()=>({a:0,ok:0,tot:0,best:0})),act:{active:0,exits:0,away:0,copies:0,pastes:0,hints:0,qt:[]},sent:false,prefs};save();
+  resetArm=0;b.textContent='🔄 Recommencer';$('#sendMsg').textContent='';$('#sendBtn').disabled=false;st.forEach(s=>s.rd=0);build()}
+
+/* ======================= LECTURE À VOIX HAUTE ======================= */
+function speak(id){const [i,j]=id.split('_').map(Number),q=st[i].qs[j];if(!window.speechSynthesis)return;speechSynthesis.cancel();
+  let t=q.q+(q.t==='mc'?'. '+q.o.map((o,k)=>'Réponse '+String.fromCharCode(65+k)+' : '+o).join('. '):'');
+  t=t.replace(/10<sup>([^<]*)<\/sup>/g,(m,e)=>' 10 puissance '+e.replace('−','moins ')+' ').replace(/<[^>]+>/g,' ').replace(/&nbsp;/g,' ').replace(/&lt;/g,' inférieur à ').replace(/×/g,' fois ').replace(/÷/g,' divisé par ').replace(/·s⁻¹/g,' par seconde').replace(/ /g,'').replace(/−(?=\d)/g,'moins ');
+  const u=new SpeechSynthesisUtterance(t);u.lang='fr-FR';u.rate=.92;speechSynthesis.speak(u)}
+
+/* ======================= ÉVÉNEMENTS ======================= */
+document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
+  if(t.dataset.mc)chkMC(t.dataset.mc,+t.dataset.k);
+  else if(t.dataset.v)chkIn(t.dataset.v);
+  else if(t.dataset.go!==undefined)go(t.dataset.go==='B'?'B':+t.dataset.go);
+  else if(t.dataset.retry!==undefined){newRound(+t.dataset.retry);$('#qz'+t.dataset.retry).scrollIntoView({behavior:'smooth'})}
+  else if(t.dataset.s)speak(t.dataset.s)});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('.sci input')){const b=e.target.closest('.sci').querySelector('[data-v]');if(b&&!b.disabled)b.click()}});
+$('#sendBtn').onclick=send;$('#resetBtn').onclick=reset;
+$('#memoBtn').onclick=()=>{const m=$('#memo'),o=m.hidden;m.hidden=!o;$('#memoBtn').setAttribute('aria-expanded',o)};
+$('#profBtn').onclick=()=>{if($('#profCode').value.trim()===CONFIG.codeProf){prof=true;$('#profMsg').textContent=' ✅ Toutes les missions sont débloquées.';upd()}else $('#profMsg').textContent=' Code incorrect.'};
+function applyPrefs(){const p=S.prefs||{};document.body.classList.toggle('facile',!!p.facile);document.body.classList.toggle('big',!!p.big);
+  $('#tFacile').setAttribute('aria-pressed',!!p.facile);$('#tBig').setAttribute('aria-pressed',!!p.big);
+  if(p.theme)document.documentElement.setAttribute('data-theme',p.theme);else document.documentElement.removeAttribute('data-theme')}
+$('#tFacile').onclick=()=>{S.prefs.facile=!S.prefs.facile;applyPrefs();save()};
+$('#tBig').onclick=()=>{S.prefs.big=!S.prefs.big;applyPrefs();save()};
+$('#tTheme').onclick=()=>{const dark=getComputedStyle(document.body).backgroundColor==='rgb(12, 16, 34)';S.prefs.theme=dark?'light':'dark';applyPrefs();save()};
+S.prefs=S.prefs||{};applyPrefs();build();
+</script>
+</body>
+</html>
