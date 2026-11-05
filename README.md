@@ -1,2 +1,2 @@
 # chiffres_significatifs
-Petit jeux pour comprendre les chiffres significatifs et l'écriture scientifique
+Petit jeu pour comprendre les chiffres significatifs et l'écriture scientifique
