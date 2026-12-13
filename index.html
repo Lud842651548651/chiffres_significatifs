@@ -82,7 +82,10 @@ table{border-collapse:collapse;width:100%;font-size:.95rem;margin:8px 0}td,th{bo
 .o:disabled:not(.ok):not(.ko){opacity:.6}
 .sci{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:10px 0 0 40px;font-size:1.1rem}
 .sci input{font:inherit;padding:8px;border:2px solid var(--bd);border-radius:8px;background:var(--card);color:var(--tx);width:120px}
-.sci sup input{width:62px;font-size:.95rem;padding:5px;vertical-align:6px}
+.sci.has-pow{margin-top:24px}
+.pow{display:inline-flex;align-items:flex-start;font-size:1.2em;font-weight:700}
+.pow .exp{display:inline-block;margin-left:1px;transform:translateY(-.8em)}
+.pow .exp input{width:56px;font-size:.78rem;font-weight:400;padding:3px 5px;border-radius:6px;text-align:center}
 .sci input:focus{outline:none;border-color:var(--ac2)}
 .sci input.ok{border-color:var(--ok)}.sci input.ko{border-color:var(--ko)}
 .hint{margin:8px 0 0 40px;font-size:.93rem}.hint summary{cursor:pointer;color:var(--ac2)}
@@ -103,6 +106,28 @@ textarea{width:100%;font:13px/1.4 ui-monospace,monospace;background:var(--card);
 footer{text-align:center;font-size:.85rem;color:var(--mut);margin:30px 0 70px}
 footer details{display:inline-block}footer input{font:inherit;padding:5px;border:1px solid var(--bd);border-radius:6px;background:var(--card);color:var(--tx);width:130px}
 .profbadge{display:inline-block;background:#ffd43b;color:#000;border-radius:10px;padding:1px 8px;font-size:.8rem;font-weight:700}
+/* --- fractions --- */
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.2;margin:0 .15em;font-size:.95em}
+.frac>span:first-child{border-bottom:1.5px solid currentColor;padding:0 .25em}
+.frac>span:last-child{padding:0 .25em}
+/* --- choix de la version --- */
+.modes{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 0}
+.modes button{font:inherit;font-size:.95rem;border:2px solid rgba(255,255,255,.4);background:rgba(255,255,255,.08);color:#fff;border-radius:12px;padding:8px 14px;cursor:pointer;min-height:48px;text-align:left;line-height:1.3}
+.modes button[aria-pressed="true"]{background:#ff8a3d;border-color:#ff8a3d;font-weight:700}
+.modes small{display:block;font-weight:400;font-size:.8rem;opacity:.92}
+.hero{--stg0:rgba(255,255,255,.12)}
+/* --- mode clair : fond blanc, texte noir, contrastes forts --- */
+body.clair{--bg:#ffffff;--card:#ffffff;--tx:#000000;--mut:#2f3546;--bd:#aab2c5;--hl:#fff3e6;--ac:#b8420a;--ac2:#065a69;--ok:#1b6a2e;--ko:#a61b1b}
+body.clair .card{box-shadow:none}
+body.clair .hero{background:#f2f6ff;color:#000;border:2px solid #aab8d8;--stg0:#dfe6f5}
+body.clair .hero h1{color:#0b1026}body.clair .hero p{color:#1a2033}body.clair .hero .kick{color:#9a3a08}
+body.clair .scale span{background:#fff;border-color:#aab8d8;color:#14182b}
+body.clair .bar{background:#d5ddee}body.clair .hero .pgt{color:#7a2f05}
+body.clair .rocket g[stroke]{stroke:#5c6b8f;stroke-opacity:1}body.clair .rocket text{fill:#0b1026}
+body.clair .modes button{border-color:#8796bd;background:#fff;color:#000}
+body.clair .modes button[aria-pressed="true"]{background:#b8420a;border-color:#b8420a;color:#fff}
+body.clair .cours{background:#f4fafb}
+:focus-visible{outline:3px solid var(--ac2);outline-offset:2px}
 @media (max-width:560px){.hero .wrap{grid-template-columns:1fr 70px}.opts,.sci,.hint,.fb{margin-left:0}.hero h1{font-size:1.45rem}}
 @media (prefers-reduced-motion:reduce){.rocket,.bar i{transition:none}.rocket.go .flame{animation:none}}
 </style>
@@ -114,7 +139,7 @@ footer details{display:inline-block}footer input{font:inherit;padding:5px;border
     <div>
       <div class="kick">Agence spatiale ASTRA · Centre de contrôle</div>
       <h1>🚀 Mission Précision</h1>
-      <p>Tu viens d’être recruté·e au centre de contrôle. Avant le lancement de la fusée, tu dois valider ses <b>5 étages</b>. Chaque étage correspond à une mission : lis le cours, puis réponds aux 10 questions. Une réponse validée ne peut plus être modifiée. Il faut <b>au moins 8 bonnes réponses sur 10</b> pour réussir une mission et débloquer la suivante. Sinon, tu recommences avec de nouvelles questions.</p>
+      <p id="intro"></p>
     </div>
     <svg class="rocket" id="rocket" viewBox="0 0 120 260" role="img" aria-label="Fusée à cinq étages : chaque mission réussie allume un étage">
       <path class="flame" d="M44 226 Q60 262 76 226 Z" fill="#ffb84d"/>
@@ -135,14 +160,18 @@ footer details{display:inline-block}footer input{font:inherit;padding:5px;border
   <div class="scale" aria-label="Échelle des tailles">
     <span>atome · 10<sup>−10</sup> m</span><span>virus · 10<sup>−7</sup> m</span><span>cheveu · 10<sup>−4</sup> m</span><span>toi · 10<sup>0</sup> m</span><span>Terre · 10<sup>7</sup> m</span><span>Soleil · 10<sup>11</sup> m</span><span>univers · 10<sup>26</sup> m</span>
   </div>
+  <div class="modes" role="group" aria-label="Choix de la version">
+    <button data-mode="court" aria-pressed="true">⏱️ Version courte<small>≈ 20 min · 5 questions par mission</small></button>
+    <button data-mode="spe" aria-pressed="false">🎓 Version spé première<small>10 questions par mission · plus exigeante</small></button>
+  </div>
   <div class="bar"><i id="pg"></i></div>
   <p class="pgt" id="pgt"></p>
 </header>
 
 <div class="tools" role="group" aria-label="Options de lecture">
+  <button id="tClair" aria-pressed="false">☀️ Mode clair</button>
   <button id="tFacile" aria-pressed="false">👓 Lecture facilitée</button>
   <button id="tBig" aria-pressed="false">🔠 Texte plus grand</button>
-  <button id="tTheme">🌓 Clair / sombre</button>
 </div>
 
 <nav id="nav" aria-label="Missions"></nav>
@@ -179,7 +208,7 @@ footer details{display:inline-block}footer input{font:inherit;padding:5px;border
   <h3>📌 Aide-mémoire</h3>
   <p><b>Écriture scientifique :</b> a × 10<sup>n</sup> avec <b>1 ≤ a &lt; 10</b> et n entier.</p>
   <p>La virgule va vers la <b>gauche</b> → n <b>positif</b>. Vers la <b>droite</b> → n <b>négatif</b>.</p>
-  <p>10<sup>x</sup> × 10<sup>y</sup> = 10<sup>x+y</sup> &nbsp; · &nbsp; 10<sup>x</sup> / 10<sup>y</sup> = 10<sup>x−y</sup></p>
+  <p>10<sup>x</sup> × 10<sup>y</sup> = 10<sup>x+y</sup> &nbsp; · &nbsp; <span class="frac"><span>10<sup>x</sup></span><span>10<sup>y</sup></span></span> = 10<sup>x−y</sup></p>
   <p><b>Chiffres significatifs (CS) :</b> les zéros à <b>gauche</b> ne comptent pas, les zéros à <b>droite</b> comptent, la puissance de 10 ne compte pas.</p>
   <table><tr><th>Opération</th><th>On garde…</th></tr>
   <tr><td>+ ou −</td><td>la <b>décimale la moins précise</b></td></tr>
@@ -191,13 +220,15 @@ footer details{display:inline-block}footer input{font:inherit;padding:5px;border
 /* ======================= RÉGLAGES ======================= */
 const CONFIG={
   worker:'https://resultatpolenord.lud-tek.workers.dev/',
-  jeu:'ecriture_scientifique',          // → fichier resultats_ecriture_scientifique.txt
-  titre:'Mission Précision – écriture scientifique et chiffres significatifs',
-  codeProf:'PROF-PC',                    // code de l’espace enseignant (débloque toutes les missions)
-  seuil:0.8,                             // 80 % pour valider une mission
-  nbQ:10
+  codeProf:'PROF-PC',                    // code de l’espace enseignant (débloque toutes les missions, envoi marqué [TEST PROF])
+  modes:{
+    court:{nbQ:5, need:4, jeu:'ecriture_scientifique',     label:'Version courte'},       // → resultats_ecriture_scientifique.txt
+    spe:  {nbQ:10,need:8, jeu:'ecriture_scientifique_spe', label:'Version spé première'}  // → resultats_ecriture_scientifique_spe.txt
+  }
 };
-const STORE='mission_precision_v1';
+let MODE='court';try{const m=localStorage.getItem('mission_precision_mode');if(m&&CONFIG.modes[m])MODE=m}catch(e){}
+const STORE=()=>'mission_precision_'+MODE;
+const FR=(n,d)=>`<span class="frac"><span>${n}</span><span>${d}</span></span>`;
 
 /* ======================= OUTILS ======================= */
 const $=s=>document.querySelector(s);
@@ -268,7 +299,7 @@ function G1cmp(){const u=A(['m','kg']);let p=sh(OBJ.filter(o=>o[3]===u)).slice(0
   `En écriture scientifique : ${ord.map(o=>sci(o[1],o[2])).join(' &lt; ')} ${u}. On compare d’abord les exposants.`,'Écris toutes les valeurs en écriture scientifique, puis compare les exposants : le plus grand exposant donne la plus grande valeur.')}}
 function G1pow(){let x=RI(-9,9)||4,y=RI(-9,9)||-3;const mul=Math.random()<.5,g=mul?x+y:x-y;
   const bad=uniq((mul?[x*y,x-y,-(x+y)]:[x+y,y-x,x*y]).concat([g+1,g-1,g+2])).filter(z=>z!==g).slice(0,3);
-  return mc(`Calcule : <b>${P10(x)} ${mul?'×':'÷'} ${P10(y)}</b>`,P10(g),bad.map(P10),mul?`On additionne les exposants : ${mn(x)} + (${mn(y)}) = ${mn(g)}.`:`On soustrait les exposants : ${mn(x)} − (${mn(y)}) = ${mn(g)}.`,'10<sup>x</sup> × 10<sup>y</sup> = 10<sup>x+y</sup> et 10<sup>x</sup> / 10<sup>y</sup> = 10<sup>x−y</sup>. Attention aux signes !')}
+  return mc(`Calcule : <b>${P10(x)} ${mul?'×':'÷'} ${P10(y)}</b>`,P10(g),bad.map(P10),mul?`On additionne les exposants : ${mn(x)} + (${mn(y)}) = ${mn(g)}.`:`On soustrait les exposants : ${mn(x)} − (${mn(y)}) = ${mn(g)}.`,'10<sup>x</sup> × 10<sup>y</sup> = 10<sup>x+y</sup> et '+FR('10<sup>x</sup>','10<sup>y</sup>')+' = 10<sup>x−y</sup>. Attention aux signes !')}
 
 /* ======================= MISSION 2 : chiffres significatifs ======================= */
 function G2count(){const c=RI(1,5),D=randD(c,true),a=aD(D),[ctx,u]=A(INSTR),f=R(4);let s,notes=[];
@@ -325,13 +356,13 @@ function G3calc(){for(;;){const s=S3(Math.random()<.25),rd=m=>{const F=10**(s.D-
   return mc(s.q+` <br>La calculatrice affiche <b>${grp(raw)}</b>. Quelle réponse faut-il écrire (en ${s.u}) ?`,grp(s.ans),c.filter(x=>x!==grp(s.ans)).slice(0,3),s.e,H_ADD)}}
 
 /* ======================= MISSION 4 : multiplication, division ======================= */
-const T4=[{q:(x,y)=>`Le rover martien parcourt une distance <b>d = ${x} m</b> en une durée <b>t = ${y} s</b>. Calcule sa vitesse moyenne v = d / t.`,u:'m·s⁻¹',f:(a,b)=>a/b,ex:[1,3],ey:[2,3],fx:'d / t'},
-{q:(x,y)=>`Un échantillon de roche lunaire a une masse <b>m = ${x} g</b> et un volume <b>V = ${y} cm³</b>. Calcule sa masse volumique ρ = m / V.`,u:'g·cm⁻³',f:(a,b)=>a/b,ex:[1,2],ey:[0,1],fx:'m / V'},
+const T4=[{q:(x,y)=>`Le rover martien parcourt une distance <b>d = ${x} m</b> en une durée <b>t = ${y} s</b>. Calcule sa vitesse moyenne v = ${FR('d','t')}.`,u:'m·s⁻¹',f:(a,b)=>a/b,ex:[1,3],ey:[2,3],fx:FR('d','t')},
+{q:(x,y)=>`Un échantillon de roche lunaire a une masse <b>m = ${x} g</b> et un volume <b>V = ${y} cm³</b>. Calcule sa masse volumique ρ = ${FR('m','V')}.`,u:'g·cm⁻³',f:(a,b)=>a/b,ex:[1,2],ey:[0,1],fx:FR('m','V')},
 {q:(x,y)=>`Un panneau solaire de satellite mesure <b>L = ${x} m</b> sur <b>ℓ = ${y} m</b>. Calcule son aire S = L × ℓ.`,u:'m²',f:(a,b)=>a*b,ex:[0,1],ey:[-1,0],fx:'L × ℓ'},
 {q:(x,y)=>`Le radiateur de la station, de puissance <b>P = ${x} W</b>, fonctionne pendant <b>Δt = ${y} s</b>. Calcule l’énergie consommée E = P × Δt.`,u:'J',f:(a,b)=>a*b,ex:[2,3],ey:[2,4],fx:'P × Δt'},
-{q:(x,y)=>`Un satellite décrit une orbite circulaire de rayon <b>R = ${x} m</b> en une durée <b>T = ${y} s</b>. Calcule sa vitesse v = 2πR / T (2π est un nombre exact).`,u:'m·s⁻¹',f:(a,b)=>2*Math.PI*a/b,ex:[6,7],ey:[3,4],fx:'2π × R / T'},
-{q:(x,y)=>`On dissout une masse <b>m = ${x} g</b> de sel dans un volume <b>V = ${y} L</b> d’eau. Calcule la concentration en masse C<sub>m</sub> = m / V.`,u:'g·L⁻¹',f:(a,b)=>a/b,ex:[0,1],ey:[-1,0],fx:'m / V'},
-{q:(x,y)=>`Un sprinter parcourt <b>d = ${x} m</b> en <b>t = ${y} s</b>. Calcule sa vitesse moyenne v = d / t.`,u:'m·s⁻¹',f:(a,b)=>a/b,ex:[1,2],ey:[0,1],fx:'d / t'}];
+{q:(x,y)=>`Un satellite décrit une orbite circulaire de rayon <b>R = ${x} m</b> en une durée <b>T = ${y} s</b>. Calcule sa vitesse v = ${FR('2πR','T')} (2π est un nombre exact).`,u:'m·s⁻¹',f:(a,b)=>2*Math.PI*a/b,ex:[6,7],ey:[3,4],fx:FR('2π × R','T')},
+{q:(x,y)=>`On dissout une masse <b>m = ${x} g</b> de sel dans un volume <b>V = ${y} L</b> d’eau. Calcule la concentration en masse C<sub>m</sub> = ${FR('m','V')}.`,u:'g·L⁻¹',f:(a,b)=>a/b,ex:[0,1],ey:[-1,0],fx:FR('m','V')},
+{q:(x,y)=>`Un sprinter parcourt <b>d = ${x} m</b> en <b>t = ${y} s</b>. Calcule sa vitesse moyenne v = ${FR('d','t')}.`,u:'m·s⁻¹',f:(a,b)=>a/b,ex:[1,2],ey:[0,1],fx:FR('d','t')}];
 function meas(c,e0,e1){const D=randD(c,true),E=RI(e0,e1),a=aD(D);return{v:pN(a)*10**E,s:(E>=-3&&E<=c-1)?grp(dfs(a,E)):sci(a,E),c}}
 function S4(){for(;;){const t=A(T4),cx=RI(2,4),cy=RI(2,4),x=meas(cx,...t.ex),y=meas(cy,...t.ey),cs=Math.min(cx,cy),r=t.f(x.v,y.v),s=sciOf(r,cs);
   if(!s||!isFinite(r)||r<=0)continue;
@@ -357,12 +388,13 @@ const M=[
 <div class="ex"><b>Exemples.</b> Masse de la Lune : 73 500 000 000 000 000 000 000 kg = <b>7,35 × 10<sup>22</sup> kg</b>.<br>Diamètre d’un globule rouge : 0,000 007 5 m = <b>7,5 × 10<sup>−6</sup> m</b>.</div>
 <h3>Le point sur les puissances de 10</h3>
 <ul><li>10<sup>0</sup> = 1.</li><li>Pour un nombre <b>supérieur à 1</b>, l’exposant est <b>positif</b> : 1 000 = 10<sup>3</sup> ; 800 = 8 × 10<sup>2</sup>.</li>
-<li>Pour un nombre <b>entre 0 et 1</b>, l’exposant est <b>négatif</b> : 0,000 1 = 1 / 10 000 = 10<sup>−4</sup> ; 0,001 75 = 1,75 × 10<sup>−3</sup>.</li>
-<li>10<sup>x</sup> × 10<sup>y</sup> = 10<sup>x+y</sup> &nbsp;et&nbsp; 10<sup>x</sup> / 10<sup>y</sup> = 10<sup>x−y</sup>.</li></ul>
+<li>Pour un nombre <b>entre 0 et 1</b>, l’exposant est <b>négatif</b> : 0,000 1 = ${FR('1','10 000')} = 10<sup>−4</sup> ; 0,001 75 = 1,75 × 10<sup>−3</sup>.</li>
+<li>10<sup>x</sup> × 10<sup>y</sup> = 10<sup>x+y</sup> &nbsp;et&nbsp; ${FR('10<sup>x</sup>','10<sup>y</sup>')} = 10<sup>x−y</sup>.</li></ul>
 <h3>Méthode : déplacer la virgule</h3>
 <p>On place la virgule juste après le premier chiffre non nul, puis on compte de combien de rangs elle s’est déplacée. Si elle s’est déplacée vers la <b>gauche</b>, l’exposant est <b>positif</b>. Si elle s’est déplacée vers la <b>droite</b>, il est <b>négatif</b>.</p>
 <div class="ex">a. 350 kg = 3,50 × 10<sup>2</sup> kg<br>b. 350 × 10<sup>−4</sup> kg = 3,50 × 10<sup>2</sup> × 10<sup>−4</sup> = 3,50 × 10<sup>−2</sup> kg<br>c. 0,000 87 m = 8,7 × 10<sup>−4</sup> m<br>d. 0,000 87 × 10<sup>−3</sup> m = 8,7 × 10<sup>−4</sup> × 10<sup>−3</sup> = 8,7 × 10<sup>−7</sup> m</div>`,
- gen:()=>sh([G1conv(),G1conv(),G1conv(),G1norm(),G1norm(),G1dec(),G1form(),G1cmp(),G1pow(),G1pow()])},
+ gen:()=>sh([G1conv(),G1conv(),G1conv(),G1norm(),G1norm(),G1dec(),G1form(),G1cmp(),G1pow(),G1pow()]),
+ short:()=>sh([G1conv(),G1conv(),G1norm(),A([G1dec,G1form,G1cmp])(),G1pow()])},
 {t:'Les instruments de bord',tag:'Mission 2 · Chiffres significatifs',ico:'🎛️',
  story:'Les capteurs de la fusée n’ont pas tous la même précision. Pour vérifier leurs mesures, tu dois savoir lire ce que disent leurs <b>chiffres significatifs</b>.',
  cours:`<h3>Définition</h3>
@@ -376,7 +408,8 @@ const M=[
 <div class="ex">4 556 avec 2 CS : 4 556 = 4,556 × 10<sup>3</sup> → <b>4,6 × 10<sup>3</sup></b>.<br>0,004 000 avec 2 CS : → <b>4,0 × 10<sup>−3</sup></b>.</div>
 <h3>Et les instruments ?</h3>
 <p>Plus un instrument est précis, plus il permet d’écrire de chiffres significatifs. Une même pomme pèse 0,2 kg sur un pèse-personne, mais 0,184 kg sur une balance de cuisine.</p>`,
- gen:()=>sh([G2count(),G2count(),G2count(),G2count(),G2round(),G2round(),G2round(),G2prec(),G2instr(),G2int()])},
+ gen:()=>sh([G2count(),G2count(),G2count(),G2count(),G2round(),G2round(),G2round(),G2prec(),G2instr(),G2int()]),
+ short:()=>sh([G2count(),G2count(),G2round(),G2round(),A([G2prec,G2instr,G2int])()])},
 {t:'Le ravitaillement',tag:'Mission 3 · Addition et soustraction',ico:'📦',
  story:'Le module cargo est chargé avec des colis pesés sur des balances différentes. Pour le bilan de masse, il faut <b>additionner et soustraire</b> sans inventer de précision.',
  cours:`<h3>La règle</h3>
@@ -385,12 +418,13 @@ const M=[
 <h3>Méthode</h3>
 <ol><li>Mets toutes les valeurs dans la <b>même unité</b>.</li><li>Repère la valeur la moins précise : celle qui a le moins de décimales.</li><li>Calcule.</li><li>Arrondis le résultat à cette décimale.</li></ol>
 <div class="warn">⚠️ Pour l’addition et la soustraction, on ne compte pas les chiffres significatifs : on regarde la <b>position de la dernière décimale</b>.</div>`,
- gen:()=>sh([G3in(true),G3in(false),G3in(false),G3in(false),G3in(false),G3in(Math.random()<.5),G3prec(),G3prec(),G3calc(),G3calc()])},
+ gen:()=>sh([G3in(true),G3in(false),G3in(false),G3in(false),G3in(false),G3in(Math.random()<.5),G3prec(),G3prec(),G3calc(),G3calc()]),
+ short:()=>sh([G3in(true),G3in(false),G3in(false),G3prec(),G3calc()])},
 {t:'La calculatrice menteuse',tag:'Mission 4 · Multiplication et division',ico:'🧮',
  story:'La calculatrice de bord affiche des résultats avec dix chiffres… mais les mesures ne sont pas aussi précises ! Repère les résultats trop précis et corrige-les.',
  cours:`<h3>La règle</h3>
 <div class="def">Multiplication, division : le résultat a le même nombre de CS que la donnée <b>qui en a le moins</b>.</div>
-<div class="ex"><b>Exemple.</b> v = 2πR / t = 2π × 5,42 / (1,5 × 10<sup>2</sup>) = 0,227 0… m·s<sup>−1</sup> → <b>2,3 × 10<sup>−1</sup> m·s<sup>−1</sup></b>.<br>2π et 10<sup>2</sup> ne sont pas issus de mesures : ce sont des valeurs exactes, on ne compte pas leurs CS. 5,42 a 3 CS et 1,5 a 2 CS, donc le résultat garde 2 CS.</div>
+<div class="ex"><b>Exemple.</b> v = ${FR('2πR','t')} = ${FR('2π × 5,42','1,5 × 10<sup>2</sup>')} = 0,227 0… m·s<sup>−1</sup> → <b>2,3 × 10<sup>−1</sup> m·s<sup>−1</sup></b>.<br>2π et 10<sup>2</sup> ne sont pas issus de mesures : ce sont des valeurs exactes, on ne compte pas leurs CS. 5,42 a 3 CS et 1,5 a 2 CS, donc le résultat garde 2 CS.</div>
 <h3>Méthode</h3>
 <ol><li>Compte les CS de chaque donnée mesurée.</li><li>Garde le plus petit nombre.</li><li>Calcule sans arrondir.</li><li>Écris le résultat en écriture scientifique avec ce nombre de CS.</li></ol>
 <div class="warn">⚠️ Recopier tous les chiffres de la calculatrice, c’est prétendre que la mesure est bien plus précise qu’elle ne l’est. C’est faux scientifiquement !</div>
@@ -398,38 +432,44 @@ const M=[
 <div class="tw"><table><tr><th>Opération</th><th>Ce qu’on regarde</th><th>Exemple</th></tr>
 <tr><td>+ ou −</td><td>la décimale la moins précise</td><td>12,5 + 3,27 = 15,77 → 15,8</td></tr>
 <tr><td>× ou ÷</td><td>le plus petit nombre de CS</td><td>1,87 × 2,3 = 4,301 → 4,3</td></tr></table></div>`,
- gen:()=>sh([G4in(),G4in(),G4in(),G4in(),G4in(),G4in(),G4cs(),G4cs(),G4calc(),G4calc()])},
+ gen:()=>sh([G4in(),G4in(),G4in(),G4in(),G4in(),G4in(),G4cs(),G4cs(),G4calc(),G4calc()]),
+ short:()=>sh([G4in(),G4in(),G4in(),G4cs(),G4calc()])},
 {t:'Compte à rebours',tag:'Mission 5 · Mission finale',ico:'🚀',
  story:'T − 10 minutes avant le lancement ! Le directeur de vol te pose une dernière série de vérifications qui mélangent tout ce que tu as appris. Réussis-la pour allumer le dernier étage et lancer la fusée.',
  cours:`<h3>Tout ce qu’il faut savoir</h3>
 <div class="tw"><table>
 <tr><th>Notion</th><th>À retenir</th></tr>
 <tr><td>Écriture scientifique</td><td>a × 10<sup>n</sup> avec 1 ≤ a &lt; 10 ; vers la gauche → n positif, vers la droite → n négatif</td></tr>
-<tr><td>Puissances de 10</td><td>10<sup>x</sup> × 10<sup>y</sup> = 10<sup>x+y</sup> ; 10<sup>x</sup> / 10<sup>y</sup> = 10<sup>x−y</sup></td></tr>
+<tr><td>Puissances de 10</td><td>10<sup>x</sup> × 10<sup>y</sup> = 10<sup>x+y</sup> ; ${FR('10<sup>x</sup>','10<sup>y</sup>')} = 10<sup>x−y</sup></td></tr>
 <tr><td>Chiffres significatifs</td><td>zéros à gauche : non ; zéros à droite : oui ; puissance de 10 : non</td></tr>
 <tr><td>+ ou −</td><td>arrondir à la décimale la moins précise</td></tr>
 <tr><td>× ou ÷</td><td>garder le plus petit nombre de CS</td></tr></table></div>
 <p>Tu peux aussi ouvrir l’aide-mémoire 📌 à tout moment, en bas à droite de l’écran.</p>`,
- gen:()=>sh([G1conv(),G1norm(),G1pow(),G2count(),G2round(),G2prec(),G3in(Math.random()<.4),G3calc(),G4in(),G4calc()])}];
+ gen:()=>sh([G1conv(),G1norm(),G1pow(),G2count(),G2round(),G2prec(),G3in(Math.random()<.4),G3calc(),G4in(),G4calc()]),
+ short:()=>sh([A([G1conv,G1norm])(),A([G2count,G2round])(),G3in(Math.random()<.4),G4in(),A([G1pow,G2prec,G3calc,G4calc])()])}];
 
 /* ======================= ÉTAT, SAUVEGARDE, ACTIVITÉ ======================= */
-let S={passed:M.map(()=>false),stats:M.map(()=>({a:0,ok:0,tot:0,best:0})),act:{active:0,exits:0,away:0,copies:0,pastes:0,hints:0,qt:[]},sent:false,prefs:{}};
-try{const o=JSON.parse(localStorage.getItem(STORE)||'null');if(o&&o.passed&&o.passed.length===M.length)S=Object.assign(S,o)}catch(e){}
-const save=()=>{try{localStorage.setItem(STORE,JSON.stringify(S))}catch(e){}};
-let prof=false,cur=0,lastT=Date.now(),hiddenAt=0;
+const blank=()=>({passed:M.map(()=>false),stats:M.map(()=>({a:0,ok:0,tot:0,best:0,first:null,time:0})),act:{active:0,exits:0,away:0,copies:0,pastes:0,hints:0,after:0,qt:[]},sent:false});
+let S=blank();
+function load(){S=blank();try{const o=JSON.parse(localStorage.getItem(STORE())||'null');if(o&&o.passed&&o.passed.length===M.length){const b=blank();S=Object.assign(b,o);S.act=Object.assign(blank().act,o.act||{});S.stats=blank().stats.map((d,i)=>Object.assign(d,(o.stats||[])[i]||{}))}}catch(e){}}
+load();
+const save=()=>{try{localStorage.setItem(STORE(),JSON.stringify(S))}catch(e){}};
+let PREF={};try{PREF=JSON.parse(localStorage.getItem('mission_precision_prefs')||'{}')||{}}catch(e){}
+const savePref=()=>{try{localStorage.setItem('mission_precision_prefs',JSON.stringify(PREF))}catch(e){}};
+let prof=false,cur=0,lastT=Date.now(),hiddenAt=0,backFromExit=false;
 const st=M.map(()=>({qs:[],an:[],rd:0}));
-setInterval(()=>{if(document.visibilityState==='visible'){S.act.active++;if(S.act.active%10===0)save()}},1000);
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){S.act.exits++;hiddenAt=Date.now();save()}else if(hiddenAt){S.act.away+=Math.round((Date.now()-hiddenAt)/1000);hiddenAt=0;save()}});
+setInterval(()=>{if(document.visibilityState==='visible'){S.act.active++;if(typeof cur==='number')S.stats[cur].time++;if(S.act.active%10===0)save()}},1000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){S.act.exits++;hiddenAt=Date.now();save()}else if(hiddenAt){S.act.away+=Math.round((Date.now()-hiddenAt)/1000);hiddenAt=0;backFromExit=true;save()}});
 document.addEventListener('copy',()=>{S.act.copies++;save()});
 document.addEventListener('paste',()=>{S.act.pastes++;save()});
 
 /* ======================= AFFICHAGE ======================= */
 function qh(q,i,j){let b;const id=i+'_'+j;
   if(q.t==='mc')b=`<div class="opts">${q.o.map((o,k)=>`<button class="btn o" data-mc="${id}" data-k="${k}">${String.fromCharCode(65+k)}. ${o}</button>`).join('')}</div>`;
-  else if(q.t==='sci')b=`<div class="sci"><input id="a${id}" inputmode="decimal" autocomplete="off" aria-label="Nombre a" placeholder="a"> × 10<sup><input id="n${id}" inputmode="text" autocomplete="off" aria-label="Exposant n" placeholder="n"></sup> <span>${q.u||''}</span> <button class="btn p" data-v="${id}">Valider</button></div>`;
+  else if(q.t==='sci')b=`<div class="sci has-pow"><input id="a${id}" inputmode="decimal" autocomplete="off" aria-label="Nombre a" placeholder="a"> × <span class="pow">10<span class="exp"><input id="n${id}" inputmode="text" autocomplete="off" aria-label="Exposant n (puissance de 10)" placeholder="n"></span></span> <span>${q.u||''}</span> <button class="btn p" data-v="${id}">Valider</button></div>`;
   else b=`<div class="sci"><input id="a${id}" inputmode="decimal" autocomplete="off" aria-label="Ta réponse" placeholder="ta réponse"> <span>${q.u||''}</span> <button class="btn p" data-v="${id}">Valider</button></div>`;
   return `<div class="q" id="q${id}"><div class="qh"><span class="num">${j+1}</span><p>${q.q}</p>${'speechSynthesis' in window?`<button class="spk" data-s="${id}" aria-label="Écouter la question" title="Écouter la question">🔊</button>`:''}</div>${b}<details class="hint" data-h="${id}"><summary>💡 Un indice ?</summary>${q.h}</details><div class="fb" id="f${id}" aria-live="polite"></div></div>`}
-function newRound(i){const s=st[i];s.rd++;s.qs=M[i].gen();s.an=s.qs.map(()=>null);$('#qz'+i).innerHTML=s.qs.map((q,j)=>qh(q,i,j)).join('');$('#rs'+i).innerHTML='';$('#rd'+i).textContent='· série '+s.rd;lastT=Date.now();
+function newRound(i){const s=st[i];s.rd++;s.qs=MODE==='spe'?M[i].gen():M[i].short();s.an=s.qs.map(()=>null);$('#qz'+i).innerHTML=s.qs.map((q,j)=>qh(q,i,j)).join('');$('#rs'+i).innerHTML='';$('#rd'+i).textContent='· série '+s.rd;lastT=Date.now();
   $('#qz'+i).querySelectorAll('details.hint').forEach(d=>d.addEventListener('toggle',()=>{if(d.open&&!d.dataset.c){d.dataset.c=1;S.act.hints++;save()}}))}
 function build(){
   $('#nav').innerHTML=M.map((m,i)=>`<button id="n${i}" data-go="${i}"></button>`).join('')+`<button id="nB" data-go="B">📨 Bilan</button>`;
@@ -444,15 +484,18 @@ function build(){
 function go(i){if(i!=='B'&&!prof&&i>0&&!S.passed[i-1])return;cur=i;
   M.forEach((_,k)=>{$('#s'+k).hidden=k!==i;$('#n'+k).classList.toggle('on',k===i)});$('#bilan').hidden=i!=='B';$('#nB').classList.toggle('on',i==='B');
   if(i==='B')showBilan();lastT=Date.now();scrollTo({top:0})}
-function upd(){const p=S.passed.filter(Boolean).length;
+function upd(){const p=S.passed.filter(Boolean).length,C=CONFIG.modes[MODE];
+  $('#intro').innerHTML=`Tu viens d’être recruté·e au centre de contrôle. Avant le lancement de la fusée, tu dois valider ses <b>5 étages</b>. Chaque étage correspond à une mission : lis le cours, puis réponds aux <b>${C.nbQ} questions</b>. Une réponse validée ne peut plus être modifiée. Il faut <b>au moins ${C.need} bonnes réponses sur ${C.nbQ}</b> pour réussir une mission et débloquer la suivante. Sinon, tu recommences avec de nouvelles questions.`;
+  document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===MODE));
   M.forEach((m,i)=>{const b=$('#n'+i),lock=!prof&&i>0&&!S.passed[i-1];b.disabled=lock;b.classList.toggle('done',S.passed[i]);b.textContent=(lock?'🔒 ':m.ico+' ')+'Mission '+(i+1);
-    $('#st'+i).style.fill=S.passed[i]?['#ff8a3d','#ffa94d','#ffc078','#4fc3d9','#74c0fc'][i]:'rgba(255,255,255,.12)'});
+    $('#st'+i).style.fill=S.passed[i]?['#ff8a3d','#ffa94d','#ffc078','#4fc3d9','#74c0fc'][i]:'var(--stg0)'});
   $('#pg').style.width=(p*20)+'%';$('#pgt').innerHTML=(p===5?'🚀 Tous les étages sont validés : décollage !':`${p} / 5 étages validés`)+(prof?' <span class="profbadge">Mode enseignant</span>':'');
   $('#rocket').classList.toggle('go',p===5)}
 
 /* ======================= CORRECTION ======================= */
 function fin(i,j,ok,extra){const s=st[i],q=s.qs[j],f=$('#f'+i+'_'+j);s.an[j]=ok;
   const now=Date.now(),dt=Math.round((now-lastT)/1000);lastT=now;S.act.qt.push([i+1,dt,ok?1:0]);if(S.act.qt.length>400)S.act.qt.shift();
+  if(backFromExit){S.act.after++;backFromExit=false}
   S.stats[i].tot++;if(ok)S.stats[i].ok++;save();
   f.className='fb '+(ok?'ok':'ko');f.innerHTML=(ok?'✅ <b>Bravo !</b> ':'❌ <b>Ce n’est pas ça.</b> Ta réponse est verrouillée. ')+(extra?extra+' ':'')+`<span class="why">${q.e}</span>`;
   if(s.an.every(x=>x!==null))endRound(i);upd()}
@@ -472,7 +515,7 @@ function chkIn(id){const [i,j]=id.split('_').map(Number),s=st[i],q=s.qs[j];if(s.
   else{if(isNaN(pN(av))){ia.focus();return}ok=av===nz(q.a);if(!ok&&Math.abs(pN(av)-pN(q.a))<1e-9)extra='La valeur est juste, mais pas avec la bonne précision (nombre de décimales).'}
   ia.disabled=true;ia.classList.add(ok?'ok':'ko');$('#q'+id).querySelector('[data-v]').disabled=true;
   fin(i,j,ok,extra+(ok?'':` Réponse attendue : <b>${q.t==='sci'?sci(q.a,q.n):grp(q.a)} ${q.u||''}</b>.`))}
-function endRound(i){const n=st[i].qs.length,g=st[i].an.filter(Boolean).length,need=Math.ceil(n*CONFIG.seuil),r=$('#rs'+i),T=S.stats[i];T.a++;T.best=Math.max(T.best,g);
+function endRound(i){const n=st[i].qs.length,g=st[i].an.filter(Boolean).length,need=CONFIG.modes[MODE].need,r=$('#rs'+i),T=S.stats[i];T.a++;T.best=Math.max(T.best,g);if(!T.first)T.first=[g,n];
   if(g>=need){S.passed[i]=true;
     r.innerHTML=`<div class="res okk"><b>🎉 Étage ${i+1} validé : ${g}/${n} !</b><br>${i<4?`<button class="btn p" data-go="${i+1}">Passer à la mission ${i+2} →</button>`:'<b>🚀 La fusée décolle ! Va dans l’onglet Bilan pour envoyer tes résultats.</b> <button class="btn p" data-go="B">📨 Aller au bilan</button>'}</div>`}
   else r.innerHTML=`<div class="res koo"><b>Score : ${g}/${n}.</b> Il faut au moins ${need}/${n} pour valider l’étage. Relis le cours et les corrections, puis recommence avec de nouvelles questions.<br><button class="btn p" data-retry="${i}">🔄 Nouvelle série de questions</button></div>`;
@@ -480,33 +523,33 @@ function endRound(i){const n=st[i].qs.length,g=st[i].an.filter(Boolean).length,n
 
 /* ======================= BILAN ET ENVOI ======================= */
 function totals(){const T=S.stats.reduce((a,x)=>a+x.tot,0),O=S.stats.reduce((a,x)=>a+x.ok,0);return{T,O,pc:T?Math.round(100*O/T):0,p:S.passed.filter(Boolean).length}}
-function activite(){const a=S.act,qt=a.qt,avg=qt.length?Math.round(qt.reduce((s,x)=>s+x[1],0)/qt.length):0,fast=qt.filter(x=>x[1]<5).length;
-  const per=M.map((_,i)=>{const l=qt.filter(x=>x[0]===i+1);return l.length?`M${i+1} [${l.map(x=>x[1]+(x[2]?'':'✗')).join(',')}]`:''}).filter(Boolean).join(' ');
-  return `Temps actif ${fmtT(a.active)} · Sorties de page ${a.exits} (${fmtT(a.away)} hors page) · Copier ${a.copies} · Coller ${a.pastes} · Indices ouverts ${a.hints} · Temps moyen par question ${avg} s · Réponses en moins de 5 s : ${fast} · Temps par question en s (✗ = faux) : ${per}`}
-function showBilan(){const {T,O,pc,p}=totals();
-  $('#bilanTxt').innerHTML=`<b>${p}/5 missions réussies</b> · ${O} bonnes réponses sur ${T} (<b>${pc} %</b>) · temps de travail : ${fmtT(S.act.active)}.`+(p<5?'<br><span class="mut">Tu n’as pas encore validé toutes les missions. Tu peux quand même envoyer ton bilan si ton professeur te le demande.</span>':'');
-  $('#bilanTab').innerHTML='<tr><th>Mission</th><th>Séries</th><th>Meilleur score</th><th>Bonnes réponses</th><th>Validée</th></tr>'+M.map((m,i)=>{const x=S.stats[i];return `<tr><td>${i+1}. ${m.t}</td><td>${x.a}</td><td>${x.best}/10</td><td>${x.tot?Math.round(100*x.ok/x.tot):0} %</td><td>${S.passed[i]?'✅':'—'}</td></tr>`}).join('')}
+function activite(){const a=S.act,t=a.qt.map(x=>x[1]).sort((x,y)=>x-y);
+  return{sorties:a.exits,tempsHors:fmtT(a.away),copies:a.copies,tempsMedian:t.length?t[Math.floor(t.length/2)]:0,rapides:t.filter(x=>x<3).length,reponses:t.length,apresSortie:a.after}}
+function showBilan(){const {T,O,pc,p}=totals(),C=CONFIG.modes[MODE];
+  $('#bilanTxt').innerHTML=`<b>${C.label}</b> · <b>${p}/5 missions réussies</b> · ${O} bonnes réponses sur ${T} (<b>${pc} %</b>) · temps de travail : ${fmtT(S.act.active)}.`+(p<5?'<br><span class="mut">Tu n’as pas encore validé toutes les missions. Tu peux quand même envoyer ton bilan si ton professeur te le demande.</span>':'');
+  $('#bilanTab').innerHTML='<tr><th>Mission</th><th>Séries</th><th>Meilleur score</th><th>Bonnes réponses</th><th>Validée</th></tr>'+M.map((m,i)=>{const x=S.stats[i];return `<tr><td>${i+1}. ${m.t}</td><td>${x.a}</td><td>${x.best}/${C.nbQ}</td><td>${x.tot?Math.round(100*x.ok/x.tot):0} %</td><td>${S.passed[i]?'✅':'—'}</td></tr>`}).join('')}
 async function send(){const pr=$('#fp').value.trim(),nm=$('#fn').value.trim(),cl=$('#fc').value.trim(),msg=$('#sendMsg');
   if(!pr||!nm||!cl){msg.textContent='⚠️ Complète ton prénom, ton nom et ta classe.';return}
-  const {T,O,pc,p}=totals();
-  const payload={jeu:CONFIG.jeu,titre:CONFIG.titre,prenom:pr,nom:nm[0].toUpperCase()+'.',classe:cl,score:`${O}/${T}`,pourcentage:pc,temps:fmtT(S.act.active),
-    missions:`${p}/5`,details:M.map((m,i)=>`M${i+1} ${S.passed[i]?'✔':'✘'} séries ${S.stats[i].a}, meilleur ${S.stats[i].best}/10`).join(' | '),
-    date:new Date().toLocaleString('fr-FR'),activite:activite()};
+  const {T,O,pc}=totals(),F=S.stats.filter(x=>x.first),fo=F.reduce((s,x)=>s+x.first[0],0),fn=F.reduce((s,x)=>s+x.first[1],0);
+  const payload={jeu:CONFIG.modes[MODE].jeu,prenom:pr,initiale:nm.charAt(0).toUpperCase(),classe:cl,
+    score:O,scoreMax:T,pourcentage:pc,premierEssai:fn?Math.round(100*fo/fn):0,temps:fmtT(S.act.active),indices:S.act.hints,erreurs:T-O,
+    niveaux:M.map((m,i)=>{const x=S.stats[i];return{nom:`M${i+1} ${m.t}${S.passed[i]?' (validée)':' (non validée)'}`,pct:x.tot?Math.round(100*x.ok/x.tot):0,temps:fmtT(x.time),premierEssai:x.first?x.first[0]+'/'+x.first[1]:'—'}}),
+    activite:activite(),test:prof};
   const b=$('#sendBtn');b.disabled=true;msg.textContent='⏳ Envoi en cours…';
   try{const r=await fetch(CONFIG.worker,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});if(!r.ok)throw new Error(r.status);
     S.sent=true;save();msg.innerHTML='✅ <b>Résultats envoyés à ton professeur.</b> Bravo pour ton travail !';$('#sendTxt').hidden=true}
   catch(e){b.disabled=false;msg.innerHTML='❌ L’envoi n’a pas fonctionné (vérifie ta connexion, puis réessaie). Si cela ne marche toujours pas, fais une capture d’écran du texte ci-dessous pour ton professeur.';
-    const t=$('#sendTxt');t.hidden=false;t.value=Object.entries(payload).map(([k,v])=>k+' : '+v).join('\n')}}
+    const t=$('#sendTxt');t.hidden=false;t.value=Object.entries(payload).map(([k,v])=>k+' : '+(typeof v==='object'?JSON.stringify(v):v)).join('\n')}}
 let resetArm=0;
 function reset(){const b=$('#resetBtn');if(!resetArm){resetArm=1;b.textContent='⚠️ Clique encore pour tout effacer';setTimeout(()=>{resetArm=0;b.textContent='🔄 Recommencer'},4000);return}
-  try{localStorage.removeItem(STORE)}catch(e){}const prefs=S.prefs;
-  S={passed:M.map(()=>false),stats:M.map(()=>({a:0,ok:0,tot:0,best:0})),act:{active:0,exits:0,away:0,copies:0,pastes:0,hints:0,qt:[]},sent:false,prefs};save();
+  try{localStorage.removeItem(STORE())}catch(e){}
+  S=blank();save();
   resetArm=0;b.textContent='🔄 Recommencer';$('#sendMsg').textContent='';$('#sendBtn').disabled=false;st.forEach(s=>s.rd=0);build()}
 
 /* ======================= LECTURE À VOIX HAUTE ======================= */
 function speak(id){const [i,j]=id.split('_').map(Number),q=st[i].qs[j];if(!window.speechSynthesis)return;speechSynthesis.cancel();
   let t=q.q+(q.t==='mc'?'. '+q.o.map((o,k)=>'Réponse '+String.fromCharCode(65+k)+' : '+o).join('. '):'');
-  t=t.replace(/10<sup>([^<]*)<\/sup>/g,(m,e)=>' 10 puissance '+e.replace('−','moins ')+' ').replace(/<[^>]+>/g,' ').replace(/&nbsp;/g,' ').replace(/&lt;/g,' inférieur à ').replace(/×/g,' fois ').replace(/÷/g,' divisé par ').replace(/·s⁻¹/g,' par seconde').replace(/ /g,'').replace(/−(?=\d)/g,'moins ');
+  t=t.replace(/<span class="frac"><span>(.*?)<\/span><span>(.*?)<\/span><\/span>/g,' $1 divisé par $2 ').replace(/10<sup>([^<]*)<\/sup>/g,(m,e)=>' 10 puissance '+e.replace('−','moins ')+' ').replace(/<[^>]+>/g,' ').replace(/&nbsp;/g,' ').replace(/&lt;/g,' inférieur à ').replace(/×/g,' fois ').replace(/÷/g,' divisé par ').replace(/·s⁻¹/g,' par seconde').replace(/ /g,'').replace(/−(?=\d)/g,'moins ');
   const u=new SpeechSynthesisUtterance(t);u.lang='fr-FR';u.rate=.92;speechSynthesis.speak(u)}
 
 /* ======================= ÉVÉNEMENTS ======================= */
@@ -515,18 +558,19 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)r
   else if(t.dataset.v)chkIn(t.dataset.v);
   else if(t.dataset.go!==undefined)go(t.dataset.go==='B'?'B':+t.dataset.go);
   else if(t.dataset.retry!==undefined){newRound(+t.dataset.retry);$('#qz'+t.dataset.retry).scrollIntoView({behavior:'smooth'})}
-  else if(t.dataset.s)speak(t.dataset.s)});
+  else if(t.dataset.s)speak(t.dataset.s);
+  else if(t.dataset.mode)setMode(t.dataset.mode)});
+function setMode(m){if(m===MODE||!CONFIG.modes[m])return;save();MODE=m;try{localStorage.setItem('mission_precision_mode',m)}catch(e){}
+  load();st.forEach(s=>s.rd=0);$('#sendMsg').textContent='';$('#sendTxt').hidden=true;$('#sendBtn').disabled=false;build()}
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('.sci input')){const b=e.target.closest('.sci').querySelector('[data-v]');if(b&&!b.disabled)b.click()}});
 $('#sendBtn').onclick=send;$('#resetBtn').onclick=reset;
 $('#memoBtn').onclick=()=>{const m=$('#memo'),o=m.hidden;m.hidden=!o;$('#memoBtn').setAttribute('aria-expanded',o)};
 $('#profBtn').onclick=()=>{if($('#profCode').value.trim()===CONFIG.codeProf){prof=true;$('#profMsg').textContent=' ✅ Toutes les missions sont débloquées.';upd()}else $('#profMsg').textContent=' Code incorrect.'};
-function applyPrefs(){const p=S.prefs||{};document.body.classList.toggle('facile',!!p.facile);document.body.classList.toggle('big',!!p.big);
-  $('#tFacile').setAttribute('aria-pressed',!!p.facile);$('#tBig').setAttribute('aria-pressed',!!p.big);
-  if(p.theme)document.documentElement.setAttribute('data-theme',p.theme);else document.documentElement.removeAttribute('data-theme')}
-$('#tFacile').onclick=()=>{S.prefs.facile=!S.prefs.facile;applyPrefs();save()};
-$('#tBig').onclick=()=>{S.prefs.big=!S.prefs.big;applyPrefs();save()};
-$('#tTheme').onclick=()=>{const dark=getComputedStyle(document.body).backgroundColor==='rgb(12, 16, 34)';S.prefs.theme=dark?'light':'dark';applyPrefs();save()};
-S.prefs=S.prefs||{};applyPrefs();build();
+function applyPrefs(){const p=PREF;['facile','big','clair'].forEach(k=>document.body.classList.toggle(k,!!p[k]));
+  $('#tFacile').setAttribute('aria-pressed',!!p.facile);$('#tBig').setAttribute('aria-pressed',!!p.big);$('#tClair').setAttribute('aria-pressed',!!p.clair);
+  if(p.clair)document.documentElement.setAttribute('data-theme','light');else document.documentElement.removeAttribute('data-theme')}
+[['#tFacile','facile'],['#tBig','big'],['#tClair','clair']].forEach(([s,k])=>{$(s).onclick=()=>{PREF[k]=!PREF[k];applyPrefs();savePref()}});
+applyPrefs();build();
 </script>
 </body>
 </html>
